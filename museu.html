@@ -171,9 +171,21 @@ dialog h3{font:400 20px/1.2 Georgia,serif;color:var(--dourado);margin:20px 0 6px
 #pizza-rodape #pizza-iniciar{background:#e7ae57;color:#1b180e;border-color:#ffce7e}
 #pizza-iniciar kbd{color:#2c2214;border-color:#654020a0}
 #pizza-teclas{margin-right:auto;background:#0c171aea;padding:7px 9px;color:#e5ead4;font:12px/1.25 Consolas,monospace}
-#pizza-toque{display:none;position:absolute;bottom:max(60px,calc(env(safe-area-inset-bottom) + 54px));right:12px;gap:5px;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
-#pizza-toque button{min-width:39px}
-@media (pointer:coarse){#pizza-toque:not([hidden]){display:flex}#pizza-teclas,#pizza-rodape kbd{display:none}}
+#pizza-toque{display:none}
+#pizza-rumo{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+@media (pointer:coarse){
+  #pizza-toque:not([hidden]){position:absolute;inset:auto 10px calc(max(10px,env(safe-area-inset-bottom)) + 52px);display:flex;align-items:end;justify-content:space-between;gap:8px}
+  .pizza-setas,.pizza-acoes{display:grid;gap:4px}
+  .pizza-setas{grid-template-columns:repeat(3,clamp(44px,13vw,50px))}
+  .pizza-setas [data-pizza=KeyW]{grid-column:2}
+  .pizza-setas [data-pizza=KeyA]{grid-column:1}
+  .pizza-setas button{font-size:19px}
+  .pizza-acoes{grid-template-columns:repeat(2,auto)}
+  .pizza-acoes [data-pizza=KeyQ]{grid-column:1/-1}
+  #pizza-toque button,#pizza-rodape button{min-height:46px}
+  #pizza-teclas,#pizza-rodape kbd{display:none}
+  #pizza-rumo:not([hidden]){width:max-content;height:auto;clip-path:none;bottom:calc(100% + 111px);left:0;padding:6px 9px;background:#0a1b20ef;color:#ffd584;border:1px solid #7f9d9099;font:bold 14px Consolas,monospace}
+}
 @media (max-width:495px){#pizza-teclas{display:none}}
 
 :root{--gelo:#e3e7d7;--menta:#b7d7c7;--alerta:#f2634f;--mono:Consolas,"Courier New",monospace;--dourado:#d6d5ba}
@@ -480,13 +492,17 @@ THE SOFTWARE.
     <section id="fliperama-pizza" aria-label="Controles de Run Mr Pizza" hidden>
       <div id="visor-pizza" hidden></div>
       <div id="pizza-toque" aria-label="Mover no fliperama" hidden>
-        <button type="button" data-pizza="KeyA" aria-label="Mover à esquerda">←</button>
-        <button type="button" data-pizza="KeyW" aria-label="Avançar">↑</button>
-        <button type="button" data-pizza="KeyS" aria-label="Recuar">↓</button>
-        <button type="button" data-pizza="KeyD" aria-label="Mover à direita">→</button>
-        <button type="button" data-pizza="ShiftLeft">Correr</button>
-        <button type="button" data-pizza="ControlLeft">Agachar</button>
-        <button type="button" data-pizza="KeyQ">Escutar</button>
+        <div class="pizza-setas" role="group" aria-label="Direção">
+          <button type="button" data-pizza="KeyW" aria-label="Avançar">↑</button>
+          <button type="button" data-pizza="KeyA" aria-label="Mover à esquerda">←</button>
+          <button type="button" data-pizza="KeyS" aria-label="Recuar">↓</button>
+          <button type="button" data-pizza="KeyD" aria-label="Mover à direita">→</button>
+        </div>
+        <div class="pizza-acoes" role="group" aria-label="Ações">
+          <button type="button" data-pizza="ShiftLeft">Correr</button>
+          <button type="button" data-pizza="ControlLeft">Agachar</button>
+          <button type="button" data-pizza="KeyQ">Escutar</button>
+        </div>
       </div>
       <img id="capa-pizza" data-src="midia/6be09405da0dca3ce3a2ff31.webp" alt="Capa em pixel art. Uma fatia de pizza de óculos escuros morde uma fatia menor e faz joinha diante de uma ilha escura. Save the Children." hidden>
       <script>
@@ -498,7 +514,7 @@ THE SOFTWARE.
       </script>
       <div id="pizza-rodape">
         <p id="pizza-estado" class="somente-leitor" role="status"></p>
-        <p id="pizza-rumo" class="somente-leitor" hidden></p>
+        <p id="pizza-rumo" hidden></p>
         <span id="pizza-teclas"><kbd>W A S D</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Ctrl</kbd> agachar · <kbd>Q</kbd> escutar · <kbd>F</kbd> luz</span>
         <button type="button" id="pizza-iniciar">Começar <kbd>Enter</kbd></button>
         <button type="button" id="pizza-luz" aria-pressed="true" hidden>Lanterna <kbd>F</kbd></button>
@@ -9012,7 +9028,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   cena.add(lanterna,lanterna.target);
 
   const controle=new AbortController(), teclas=new Set(), opts={signal:controle.signal};
-  let movimento=false, mouseX=0,mouseY=0,ultimo=0,quadro=0,contagem=0, jogando=false;
+  let ponteiroCamera, mouseX=0,mouseY=0,ultimo=0,quadro=0,contagem=0, jogando=false;
   let ultimoHud='';
   const teclaLuz=qs('#pizza-luz');
   let luzLigada=true,inicio=0,acendeuLuz=0,acendeuCamera=0,pulsouManche=false,running=false;
@@ -9020,10 +9036,22 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   let agachado=false,silhueta=1,escutaDesde=0,escutaAte=0,dica='';
   const botoes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight',
     'ControlLeft','ControlRight','KeyQ']);
+  const direcoes = new Set(['KeyW','KeyA','KeyS','KeyD']);
+  const pressionados = new Map();
+  const passosPendentes = new Set();
   for(const botao of qs('#pizza-toque').querySelectorAll('button')){
     const tecla=botao.dataset.pizza;
-    botao.addEventListener('pointerdown',e=>{botao.setPointerCapture(e.pointerId);teclas.add(tecla);},opts);
-    for(const evento of ['pointerup','pointercancel','lostpointercapture'])botao.addEventListener(evento,()=>teclas.delete(tecla),opts);
+    botao.addEventListener('pointerdown',e=>{
+      botao.setPointerCapture(e.pointerId);
+      pressionados.set(e.pointerId,{tecla,processado:false});
+    },opts);
+    for(const evento of ['pointerup','pointercancel','lostpointercapture']){
+      botao.addEventListener(evento,e=>{
+        const toque=pressionados.get(e.pointerId);
+        if(evento==='pointerup'&&toque&&!toque.processado&&direcoes.has(tecla))passosPendentes.add(tecla);
+        pressionados.delete(e.pointerId);
+      },opts);
+    }
   }
   camera.aspect=4/3;camera.updateProjectionMatrix();
   function virarCamera(){
@@ -9052,15 +9080,24 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     if(botoes.has(e.code)){e.preventDefault();teclas.add(e.code);}
   },opts);
   document.addEventListener('keyup',e=>teclas.delete(e.code),opts);
-  window.addEventListener('blur',()=>{teclas.clear();movimento=false;},opts);
-  tela.addEventListener('pointerdown',e=>{tela.setPointerCapture(e.pointerId);movimento=true;mouseX=e.clientX;mouseY=e.clientY;},opts);
+  function soltarControles(){
+    teclas.clear();pressionados.clear();passosPendentes.clear();ponteiroCamera=undefined;
+  }
+  window.addEventListener('blur',soltarControles,opts);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)soltarControles();},opts);
+  tela.addEventListener('pointerdown',e=>{
+    if(ponteiroCamera!==undefined)return;
+    ponteiroCamera=e.pointerId;tela.setPointerCapture(e.pointerId);mouseX=e.clientX;mouseY=e.clientY;
+  },opts);
   tela.addEventListener('pointermove',e=>{
-    if(!movimento||!jogando)return;
+    if(ponteiroCamera!==e.pointerId||!jogando)return;
     visada-=(e.clientX-mouseX)*.006;
     elevacao=THREE.MathUtils.clamp(elevacao+(e.clientY-mouseY)*.0038,-.26,.86);
     mouseX=e.clientX;mouseY=e.clientY;
   },opts);
-  for(const evento of ['pointerup','pointercancel','lostpointercapture'])tela.addEventListener(evento,()=>{movimento=false;},opts);
+  for(const evento of ['pointerup','pointercancel','lostpointercapture']){
+    tela.addEventListener(evento,e=>{if(ponteiroCamera===e.pointerId)ponteiroCamera=undefined;},opts);
+  }
   const bloqueia=ilha.bloqueia;
   function enquadrar(dt){
     const {x,z}=jogador.position;
@@ -9106,7 +9143,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     recursos.forEach(r=>r.dispose());
   }
   function finalizar(resultado){
-    jogando=false;teclas.clear();visor.dataset.resultado=resultado;som.encerrar();
+    jogando=false;soltarControles();visor.dataset.resultado=resultado;som.encerrar();
     if(rumo)rumo.hidden=true;
     atualizarHud(resultado==='resgate'?'8/8 · Todos embarcaram. Fuga concluída!':
       'Ele alcançou você. Resgates: '+contagem+'/8.',resultado);
@@ -9116,14 +9153,22 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     if(document.hidden){ultimo=agora;quadro=requestAnimationFrame(quadroDoJogo);return;}
     const dt=Math.min(.05,(agora-ultimo)/1000);
     ultimo=agora;
-    const tecla=k=>Number(teclas.has(k));
+    const ativos = new Set(passosPendentes);
+    const passoCurto = passosPendentes.size > 0;
+    passosPendentes.clear();
+    for(const toque of pressionados.values()){
+      ativos.add(toque.tecla);
+      toque.processado=true;
+    }
+    const tecla=k=>Number(teclas.has(k)||ativos.has(k));
     visada+=(tecla('ArrowLeft')-tecla('ArrowRight'))*dt*1.80;
     const lr=tecla('KeyD')-tecla('KeyA');
     const fb=Math.sign(tecla('KeyW')-tecla('KeyS')+tecla('ArrowUp')-tecla('ArrowDown'));
     const pediuCorrida=Boolean(tecla('ShiftLeft')||tecla('ShiftRight'));
     agachado=Boolean(tecla('ControlLeft')||tecla('ControlRight'));
     const correndo=pediuCorrida&&!ofegante&&!agachado;
-    const dist=(agachado?1.53:correndo?5.85:3.42)*dt/Math.max(1,Math.hypot(lr,fb));
+    const tempoMovimento=passoCurto?Math.max(dt,.045):dt;
+    const dist=(agachado?1.53:correndo?5.85:3.42)*tempoMovimento/Math.max(1,Math.hypot(lr,fb));
     const a=visada;
     const dx=(lr*Math.cos(a)-fb*Math.sin(a))*dist,dz=(-lr*Math.sin(a)-fb*Math.cos(a))*dist;
     const pos=jogador.position;
@@ -9216,15 +9261,15 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     if(saidaAberta){
       const [setor,seta,direcao]=rumoDoBarcoPizza(SAIDA_PIZZA.x-pos.x,SAIDA_PIZZA.z-pos.z,visada);
       const metros=Math.round(distanciaBarco);
-      const indicador=seta+' Barco a '+metros+' m';
+      const indicador=seta+' Cais a '+metros+' m';
       if(visor.dataset.saida!=='aberta')visor.dataset.saida='aberta';
       if(visor.dataset.direcaoSaida!==setor)visor.dataset.direcaoSaida=setor;
       if(rumo&&rumo.textContent!==indicador){
         rumo.textContent=indicador;
-        rumo.setAttribute('aria-label','Barco '+direcao+', a '+metros+' metros');
+        rumo.setAttribute('aria-label','Cais '+direcao+', a '+metros+' metros');
       }
       if(rumo&&rumo.hidden)rumo.hidden=false;
-      mensagem='8/8 · Volte ao barco.'+(rumo?'':' '+indicador)+aviso;
+      mensagem='8/8 · Volte ao cais.'+(rumo?'':' '+indicador)+aviso;
     }
     if(mensagem!==ultimoHud){ultimoHud=mensagem;atualizarHud(mensagem);}
     const tetoFolego=Math.round(folego*20)/20;
