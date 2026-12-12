@@ -1246,7 +1246,7 @@ function fachadaDoPalacio(cena,formas,materiais) {
   }
 }
 
-function construirSala(cena,maxAnisotropia,mapas,priorizarTrono=false) {
+function construirSala(cena,maxAnisotropia,mapas,salaInicial=null) {
   const {caixa,coluna,disco,conta,finalizar}=colecionarFormas(cena);
   const veio=mapas.marmore;
   const parquet=mapas.parquet;
@@ -1539,11 +1539,11 @@ function construirSala(cena,maxAnisotropia,mapas,priorizarTrono=false) {
     }
   }
 
-  const salasIniciais = priorizarTrono ? ESPACOS.filter(e => e.id === 'trono') : ESPACOS;
+  const salasIniciais = salaInicial ? ESPACOS.filter(e => e.id === salaInicial) : ESPACOS;
   salasIniciais.forEach(construirEspaco);
   async function completarSalas() {
     for (const espaco of ESPACOS) {
-      if (espaco.id === 'trono') continue;
+      if (salasIniciais.includes(espaco)) continue;
       await new Promise(resolve => setTimeout(resolve, 0));
       construirEspaco(espaco);
     }
@@ -8186,8 +8186,14 @@ function montarCenografiaPizza(cena, pontos, saida, ocupados) {
   const baliza = new THREE.Group();
   baliza.position.set(saida.x, 0, saida.z);
   const portal = colecionarFormas(baliza);
+  const postes=[];
   for (const lado of [-1, 1]) {
-    caixa(ferro, .16, 2.80, .18, saida.x + lado * 1.27, 1.43, saida.z);
+    const poste=new THREE.Mesh(new THREE.BoxGeometry(.16,2.80,.18),ferro.clone());
+    poste.position.set(saida.x+lado*1.27,1.43,saida.z);
+    poste.material.transparent=true;
+    poste.material.depthWrite=false;
+    cena.add(poste);
+    postes.push(poste);
     for (const z of [-1.05, -.48, .09, .66, 1.23]) {
       portal.caixa(luzBarco, .18, .04, .23, lado * 1.13, .087, z);
     }
@@ -8273,7 +8279,16 @@ function montarCenografiaPizza(cena, pontos, saida, ocupados) {
     return true;
   }
 
-  function atualizar(agora, dt, pos, resgates) {
+  function atualizar(agora, dt, pos, resgates, olho) {
+    // O pórtico do cais fica atrás do jogador na largada. Dissolva apenas
+    // o poste que cruza a linha de visão da câmera até a fatia.
+    const vx=olho.x-pos.x, vz=olho.z-pos.z;
+    for(const poste of postes){
+      const dx=poste.position.x-pos.x, dz=poste.position.z-pos.z;
+      const t=Math.max(0,Math.min(1,(vx*dx+vz*dz)/Math.max(.001,vx*vx+vz*vz)));
+      const folga=Math.hypot(dx-t*vx,dz-t*vz);
+      poste.material.opacity=Math.min(1,Math.max(.06,(folga-.32)/.34));
+    }
     const distanciaBarco = Math.hypot(pos.x, pos.z - zBarco);
     const proximidadeBarco = Math.max(0, 1 - distanciaBarco / 7);
     const movimentoReduzido = typeof redutor !== 'undefined' && redutor.matches;
@@ -9431,7 +9446,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
       confirmacao.rotation.y=Math.atan2(camera.position.x-confirmacao.position.x,camera.position.z-confirmacao.position.z);
       confirmacao.material.opacity=redutor.matches?1:Math.min(1,(1000-tempoResgate)/340);
     }
-    ilha.atualizar(agora,dt,pos,contagem);
+    ilha.atualizar(agora,dt,pos,contagem,camera.position);
     const cobertura=ilha.pertoDeCobertura(pos.x,pos.z);
     const ameaca=perseguidor.atualizar(agora,dt,pos,visada,{
       camera,lanterna:luzLigada,correndo,movendo:andou,agachado,abafado:agachado&&cobertura
@@ -9865,7 +9880,8 @@ async function abrirSala() {
   const cargaInicial = malhaInicial && dadosDaMalha(malhaInicial).then(dados => ({dados}), erro => ({erro}));
   const fontesPedra = JSON.parse(qs('#materiais-pbr').textContent);
   const previas = JSON.parse(qs('#materiais-trono').textContent);
-  const usaTexturasLeves = entradaPrioritaria && Object.keys(previas.mapas).length > 0;
+  const salaInicial = entradaFliperama ? 'ilha' : entradaPrioritaria ? 'trono' : null;
+  const usaTexturasLeves = Boolean(salaInicial) && Object.keys(previas.mapas).length > 0;
   const [mapas, reflexos] = await Promise.all([
     carregarPedras(usaTexturasLeves ? previas.mapas : fontesPedra),
     entradaPrioritaria ? new THREE.TextureLoader().loadAsync(previas.luz).catch(() => null) : null
@@ -9903,7 +9919,7 @@ async function abrirSala() {
     agendar();
   }
   const talharBarões=prepararAcabamentoDosBarões(mapas);
-  const {sombra,iluminar,completarSalas} = construirSala(cena, renderer.capabilities.getMaxAnisotropy(),mapas,entradaPrioritaria);
+  const {sombra,iluminar,completarSalas} = construirSala(cena, renderer.capabilities.getMaxAnisotropy(),mapas,salaInicial);
   if (entradaPrioritaria) {
     // A arquitetura já montada pertence à Galeria Gomes. O restante usa a camada normal.
     cena.traverse(objeto => objeto.layers.enable(1));
@@ -11022,6 +11038,7 @@ async function abrirSala() {
     abrirPizza();
   }
   const pendentes = [...acervo];
+  let texturasDoMuseu;
   const primeiro = pendentes.findIndex(obra=>obra.id===idPrioritario);
   if (primeiro > 0) pendentes.unshift(...pendentes.splice(primeiro,1));
   while (pendentes.length) {
@@ -11113,7 +11130,15 @@ async function abrirSala() {
       obra.botao.disabled = false;
       obra.status.textContent = 'Consultar ficha';
     }
+    if (entradaFliperama && obra.id === idPrioritario) {
+      // A primeira interação no gabinete precede as salas fora do enquadramento.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      texturasDoMuseu = restaurarTexturas().catch(() => anunciar('Visita com texturas leves.'));
+      await completarSalas();
+      agendar();
+    }
   }
+  if (texturasDoMuseu) await texturasDoMuseu;
   const completou = contagem === acervo.length;
   if (idPrioritario) estandes.sort((a,b) => acervo.indexOf(a.obra) - acervo.indexOf(b.obra));
   tubos.consolidar(estandes);
