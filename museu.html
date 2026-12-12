@@ -173,6 +173,7 @@ dialog h3{font:400 20px/1.2 Georgia,serif;color:var(--dourado);margin:20px 0 6px
 #pizza-teclas{margin-right:auto;background:#0c171aea;padding:7px 9px;color:#e5ead4;font:12px/1.25 Consolas,monospace}
 #pizza-toque{display:none}
 #pizza-rumo{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#pizza-alerta{display:none}
 @media (pointer:coarse){
   #pizza-toque:not([hidden]){position:absolute;inset:auto 10px calc(max(10px,env(safe-area-inset-bottom)) + 52px);display:flex;align-items:end;justify-content:space-between;gap:8px}
   .pizza-setas,.pizza-acoes{display:grid;gap:4px}
@@ -184,7 +185,11 @@ dialog h3{font:400 20px/1.2 Georgia,serif;color:var(--dourado);margin:20px 0 6px
   .pizza-acoes [data-pizza=KeyQ]{grid-column:1/-1}
   #pizza-toque button,#pizza-rodape button{min-height:46px}
   #pizza-teclas,#pizza-rodape kbd{display:none}
-  #pizza-rumo:not([hidden]){width:max-content;height:auto;clip-path:none;bottom:calc(100% + 111px);left:0;padding:6px 9px;background:#0a1b20ef;color:#ffd584;border:1px solid #7f9d9099;font:bold 14px Consolas,monospace}
+  #pizza-rumo:not([hidden]),#pizza-alerta:not([hidden]){width:max-content;height:auto;clip-path:none;bottom:calc(100% + 111px);left:0;padding:6px 9px;background:#0a1b20ef;color:#ffd584;border:1px solid #7f9d9099;font:bold 14px Consolas,monospace}
+  #pizza-alerta:not([hidden]){display:block;position:absolute;right:0;left:auto;margin:0;background:#32191af3;color:#ffd4b8;border-color:#975d51}
+}
+@media (pointer:coarse) and (max-width:374px){
+  #pizza-rodape:has(#pizza-rumo:not([hidden])) #pizza-alerta:not([hidden]){bottom:calc(100% + 143px)}
 }
 @media (max-width:495px){#pizza-teclas{display:none}}
 
@@ -515,6 +520,7 @@ THE SOFTWARE.
       <div id="pizza-rodape">
         <p id="pizza-estado" class="somente-leitor" role="status"></p>
         <p id="pizza-rumo" hidden></p>
+        <p id="pizza-alerta" hidden></p>
         <span id="pizza-teclas"><kbd>W A S D</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Ctrl</kbd> agachar · <kbd>Q</kbd> escutar · <kbd>F</kbd> luz</span>
         <button type="button" id="pizza-iniciar">Começar <kbd>Enter</kbd></button>
         <button type="button" id="pizza-luz" aria-pressed="true" hidden>Lanterna <kbd>F</kbd></button>
@@ -8079,6 +8085,15 @@ function montarCenografiaPizza(cena, pontos, saida, ocupados) {
   portal.coluna(luzBarco, .36, .45, .36, 0, 3.11, 0);
   portal.disco(ferro, .53, .10, .53, 0, 3.40, 0);
   portal.finalizar();
+  const fachos = new THREE.Group();
+  fachos.position.set(0,3.13,0);
+  const facho = new THREE.Mesh(new THREE.ConeGeometry(4.2,19,28,1,true),
+    new THREE.MeshBasicMaterial({color:0xffc784,transparent:true,opacity:.084,
+      depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  facho.position.set(0,-.28,-9.45);
+  facho.rotation.x=Math.PI/2+.03;
+  fachos.add(facho);
+  baliza.add(fachos);
   baliza.visible = false;
   cena.add(baliza);
 
@@ -8134,6 +8149,7 @@ function montarCenografiaPizza(cena, pontos, saida, ocupados) {
     brumaMat.opacity = .24 + pressao * .11;
     baliza.visible = resgates === ocupados.size;
     lampiao.intensity = baliza.visible ? 15 : 4 + proximidadeBarco * 2;
+    if(baliza.visible)fachos.rotation.y=movimentoReduzido?0:Math.sin(agora*.0011)*.70;
     if (movimentoReduzido) return;
 
     const t = agora * .001;
@@ -8344,7 +8360,7 @@ function instalarPerseguidorPizza(cena,modelo,visor,obstruido,som,{sorte=Math.ra
   sombra.rotation.x=-Math.PI/2;sombra.position.y=.017;raiz.add(sombra);
   raiz.visible=false;
   const base=[null,0,0,0,0,0,0];
-  let estado='ausente', quando=0, contagem=0, passo=0, vigor=0, atuar=rig.poseNova();
+  let estado='ausente', quando=0, contagem=0, proximaAparicao=0, passo=0, vigor=0, atuar=rig.poseNova();
   let ultimaPosicao=-1000, atencao=0, prazoBusca=0;
   let ultimoPonto=null, pontoDeBusca=null, reverBuscaEm=0, rumoDaBusca=0, ladoDaBusca=1;
   let chegouAoUltimoPonto=false, proximoRuido=null, encontrosExtras=0;
@@ -8377,6 +8393,7 @@ function instalarPerseguidorPizza(cena,modelo,visor,obstruido,som,{sorte=Math.ra
   }
   function resgate(n,agora){
     contagem=n;quando=agora;raiz.visible=false;vigor=0;
+    proximaAparicao=agora+Math.max(850,2150-n*170);
     deixarDeBuscar();
     ladoDaBusca=n%2===0?-1:1;
     trocar('silêncio');som.corte(n);
@@ -8384,8 +8401,8 @@ function instalarPerseguidorPizza(cena,modelo,visor,obstruido,som,{sorte=Math.ra
   function colocar(pos,visada,camera,origem){
     const rumo=visada+Math.PI;
     const extra=origem==='ruído';
-    const raio=extra?5.65+sorte()*1.7:contagem>=6?2.65:3.25;
-    const raios=extra?[raio,5,8]:[raio,raio+.62,raio-.24];
+    const raio=extra?5.65+sorte()*1.7:Math.max(3.9,6.5-contagem*.35);
+    const raios=extra?[raio,5,8]:[raio,raio+.9,raio+2];
     let ponto=null, melhorCusto=Infinity;
     if(camera)camera.updateMatrixWorld();
     for(const r of raios){
@@ -8468,7 +8485,7 @@ function instalarPerseguidorPizza(cena,modelo,visor,obstruido,som,{sorte=Math.ra
 
   function atualizar(agora,dt,pos,visada,{lanterna=true,correndo=false,movendo=false,agachado=false,abafado=false,camera}={}){
     proximoRuido??=agora+10000+sorte()*9000;
-    if(estado==='silêncio'&&agora-quando>=345)colocar(pos,visada,camera,'resgate');
+    if(estado==='silêncio'&&agora>=proximaAparicao&&colocar(pos,visada,camera,'resgate'))quando=agora;
     if(estado==='ausente'&&agora>=proximoRuido){
       ladoDaBusca=sorte()<.5?-1:1;
       if(colocar(pos,visada,camera,'ruído')){
@@ -8527,7 +8544,8 @@ function instalarPerseguidorPizza(cena,modelo,visor,obstruido,som,{sorte=Math.ra
       visor.dataset.apoio=[peL,peR].map(pe=>pe.getWorldPosition(junta).toArray().map(v=>v.toFixed(3)).join(',')).join('/');
     }
     const livre=andou?linhaLivre(raiz.position,pos,d):visivel;
-    return {dist:d,capturou:ativo&&d<.86&&livre,estado,atencao,procura,visivel:livre};
+    return {dist:d,capturou:ativo&&d<.86&&livre,estado,atencao,procura,visivel:livre,
+      ouviu:ativo&&ouviu,enxergou:ativo&&enxergou};
   }
   return {resgate,atualizar,encerrar(){rig.esqueleto.dispose();}};
 }
@@ -8658,6 +8676,12 @@ function somDaIlhaPizza({localizar,visor}){
       const pan=ponto(pos.x,pos.z,observador,ang);
       pulso(485,620,.031,pan,.23,'sine');
       pulso(793,460,.019,pan,.39,'sine');
+    },
+    buzina(pos,observador,ang,distancia){
+      const pan=ponto(pos.x,pos.z,observador,ang);
+      const volume=.059/(1+distancia*.05);
+      pulso(138,108,volume,pan,.72,'triangle');
+      pulso(205,163,volume*.52,pan,.64,'sine');
     },
     pisada(pos,observador,ang,d){pulso(104,44,.129/(1+.42*d),ponto(pos.x,pos.z,observador,ang),.14);},
     passoDoJogador(rapido){pulso(rapido?101:82,36,rapido?.034:.020,0,.090);},
@@ -8968,7 +8992,7 @@ function placaDeResgatePizza(texto,fundo,cor,largura){
 }
 
 function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localizarSom,painelFisico}){
-  const dicaDeEscuta=matchMedia('(pointer: coarse)').matches?'Pare e segure Escutar.':'Pare e segure Q para escutar.';
+  const dicaDeEscuta=matchMedia('(pointer: coarse)').matches?'Pare e toque em Escutar.':'Pare e pressione Q para escutar.';
   const semente=crypto.getRandomValues(new Uint32Array(1))[0];
   const sorte=aleatorio(semente);
   const abrigos=ABRIGOS_PIZZA.map(([x,z,nome],id)=>({x,z,nome,id}));
@@ -8985,6 +9009,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   jogador.position.set(0,0,SAIDA_PIZZA.z-1.7);
   const vista=qs('#pizza-vista');
   const rumo=qs('#pizza-rumo');
+  const alerta=qs('#pizza-alerta');
   let visada=0,elevacao=0,frontal=false,alcance=1;
   const lume=new THREE.PointLight(0xffd39c,.85,2.9,1.7);
   const sombraJogador=new THREE.Mesh(new THREE.PlaneGeometry(1.28,.87),
@@ -9033,7 +9058,9 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   const teclaLuz=qs('#pizza-luz');
   let luzLigada=true,inicio=0,acendeuLuz=0,acendeuCamera=0,pulsouManche=false,running=false;
   let folego=1,ofegante=false,metrosParaPasso=0;
-  let agachado=false,silhueta=1,escutaDesde=0,escutaAte=0,dica='';
+  let agachado=false,silhueta=1;
+  let inicioDaSintonia=-Infinity, sinalAte=0, criancaNoRadio, buzinaEm=0;
+  let pedidoDeEscuta=false;
   const botoes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight',
     'ControlLeft','ControlRight','KeyQ']);
   const direcoes = new Set(['KeyW','KeyA','KeyS','KeyD']);
@@ -9044,6 +9071,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     botao.addEventListener('pointerdown',e=>{
       botao.setPointerCapture(e.pointerId);
       pressionados.set(e.pointerId,{tecla,processado:false});
+      if(tecla==='KeyQ')pedidoDeEscuta=true;
     },opts);
     for(const evento of ['pointerup','pointercancel','lostpointercapture']){
       botao.addEventListener(evento,e=>{
@@ -9077,11 +9105,13 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     if(!jogando)return;
     if(e.code==='KeyC'&&!e.repeat){e.preventDefault();virarCamera();}
     if(e.code==='KeyF'&&!e.repeat){e.preventDefault();alternarLuz();}
+    if(e.code==='KeyQ'&&!e.repeat)pedidoDeEscuta=true;
     if(botoes.has(e.code)){e.preventDefault();teclas.add(e.code);}
   },opts);
   document.addEventListener('keyup',e=>teclas.delete(e.code),opts);
   function soltarControles(){
     teclas.clear();pressionados.clear();passosPendentes.clear();ponteiroCamera=undefined;
+    pedidoDeEscuta=false;inicioDaSintonia=-Infinity;
   }
   window.addEventListener('blur',soltarControles,opts);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)soltarControles();},opts);
@@ -9145,6 +9175,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   function finalizar(resultado){
     jogando=false;soltarControles();visor.dataset.resultado=resultado;som.encerrar();
     if(rumo)rumo.hidden=true;
+    alerta.hidden=true;
     atualizarHud(resultado==='resgate'?'8/8 · Todos embarcaram. Fuga concluída!':
       'Ele alcançou você. Resgates: '+contagem+'/8.',resultado);
   }
@@ -9235,47 +9266,70 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     });
     const escondido=agachado&&cobertura&&!ameaca.visivel;
     visor.dataset.coberturaPizza=escondido?'abrigado':cobertura?'perto':'longe';
-    if(tecla('KeyQ')&&!andou&&contagem<resgates.length){
-      if(!escutaDesde)escutaDesde=agora;
-      if(agora-escutaDesde>640&&agora>escutaAte){
-        const maisProxima=criancas.filter(({figura})=>figura.visible)
-          .reduce((a,b)=>!a||pos.distanceToSquared(b.figura.position)<pos.distanceToSquared(a.figura.position)?b:a,null);
-        if(maisProxima){
-          const ponto=maisProxima.figura.position;
-          const [,seta,direcao]=rumoDoBarcoPizza(ponto.x-pos.x,ponto.z-pos.z,visada);
-          dica=seta+' Pedido de ajuda '+direcao;
-          escutaAte=agora+2700;
-          som.socorro(ponto,pos,visada);
-        }
-      }
-    }else escutaDesde=0;
+    if(pedidoDeEscuta){
+      inicioDaSintonia=agora;
+      pedidoDeEscuta=false;
+    }
+    const tentandoSintonizar=Number.isFinite(inicioDaSintonia)&&contagem<resgates.length;
+    if(tentandoSintonizar&&(lr||fb))inicioDaSintonia=-Infinity;
+    else if(tentandoSintonizar&&agora-inicioDaSintonia>=520){
+      criancaNoRadio=criancas.filter(({figura})=>figura.visible)
+        .reduce((a,b)=>!a||pos.distanceToSquared(b.figura.position)<pos.distanceToSquared(a.figura.position)?b:a,null);
+      sinalAte=agora+6500;
+      inicioDaSintonia=-Infinity;
+      if(criancaNoRadio)som.socorro(criancaNoRadio.figura.position,pos,visada);
+    }
     const cortado=ameaca.estado==='silêncio';
     lanterna.intensity=luzLigada?(cortado?24:74):0;
     lua.intensity=cortado?.46:.91;
     const saidaAberta=contagem===resgates.length;
     const distanciaBarco=Math.hypot(SAIDA_PIZZA.x-pos.x,SAIDA_PIZZA.z-pos.z);
     const aviso=cortado?' O rádio ficou mudo.':ameaca.estado==='vulto'?' Um vulto apareceu.':
+      ameaca.ouviu&&correndo?' Ele ouviu sua corrida.':
+      ameaca.enxergou&&luzLigada?' Ele viu a lanterna.':
       ameaca.procura?' Ele está procurando.':ameaca.dist<4.5?' Ele está perto.':'';
+    if(alerta.textContent!==aviso.trim())alerta.textContent=aviso.trim();
+    alerta.hidden=!aviso;
     let mensagem=contagem+'/8 · '+(resgateRecente?visor.dataset.ultimo+' a salvo.':
-      escondido?'Em cobertura.':agora<escutaAte?dica:dicaDeEscuta)+aviso;
+      escondido?'Em cobertura.':dicaDeEscuta)+aviso;
+    let indicador='', descricao='', setor='';
+    if(tentandoSintonizar){
+      indicador=lr||fb?'Pare para sintonizar':'Sintonizando…';
+    }
+    if(criancaNoRadio?.figura.visible&&agora<sinalAte){
+      const ponto=criancaNoRadio.figura.position;
+      const [rumoDoSinal,seta,direcao]=rumoDoBarcoPizza(ponto.x-pos.x,ponto.z-pos.z,visada);
+      const perto=Math.hypot(ponto.x-pos.x,ponto.z-pos.z)<9;
+      setor=rumoDoSinal;
+      indicador=seta+' Socorro '+(perto?'próximo':'distante');
+      descricao='Pedido de ajuda '+direcao+'.';
+      if(!resgateRecente)mensagem=contagem+'/8 · '+descricao+aviso;
+    }
     if(saidaAberta){
-      const [setor,seta,direcao]=rumoDoBarcoPizza(SAIDA_PIZZA.x-pos.x,SAIDA_PIZZA.z-pos.z,visada);
+      const [rumoDoCais,seta,direcao]=rumoDoBarcoPizza(SAIDA_PIZZA.x-pos.x,SAIDA_PIZZA.z-pos.z,visada);
       const metros=Math.round(distanciaBarco);
-      const indicador=seta+' Cais a '+metros+' m';
+      setor=rumoDoCais;
+      indicador=seta+' Cais a '+metros+' m';
+      descricao='Cais '+direcao+', a '+metros+' metros';
       if(visor.dataset.saida!=='aberta')visor.dataset.saida='aberta';
       if(visor.dataset.direcaoSaida!==setor)visor.dataset.direcaoSaida=setor;
-      if(rumo&&rumo.textContent!==indicador){
-        rumo.textContent=indicador;
-        rumo.setAttribute('aria-label','Cais '+direcao+', a '+metros+' metros');
+      if(agora>=buzinaEm){
+        som.buzina(SAIDA_PIZZA,pos,visada,distanciaBarco);
+        buzinaEm=agora+5700;
       }
-      if(rumo&&rumo.hidden)rumo.hidden=false;
-      mensagem='8/8 · Volte ao cais.'+(rumo?'':' '+indicador)+aviso;
+      mensagem='8/8 · Siga o farol até o cais.'+aviso;
+    }
+    if(rumo){
+      if(rumo.textContent!==indicador)rumo.textContent=indicador;
+      rumo.hidden=!indicador;
+      if(descricao)rumo.setAttribute('aria-label',descricao);
+      else rumo.removeAttribute('aria-label');
     }
     if(mensagem!==ultimoHud){ultimoHud=mensagem;atualizarHud(mensagem);}
     const tetoFolego=Math.round(folego*20)/20;
     const tensao=Math.round((ameaca.atencao||0)*10)/10;
     visor.dataset.folego=String(tetoFolego);
-    desenhar(cena,camera,mensagem,rumo&&!rumo.hidden?rumo.textContent:'',{
+    desenhar(cena,camera,mensagem,indicador,{
       voz:agora-inicio<3800,luz:luzLigada,folego:tetoFolego,tensao,procurando:ameaca.procura
     });
     visor.dataset.posicao=[pos.x,pos.z].map(n=>n.toFixed(2)).join(',');
@@ -9286,6 +9340,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   return {iniciar(){
     for(const campo of ['resultado','ultimo','perseguidor','passada','apoio','distanciaAparicao','saida','direcaoSaida'])delete visor.dataset[campo];
     if(rumo)rumo.hidden=true;
+    alerta.hidden=true;
     visor.dataset.aparicao='ausente';
     visor.dataset.vista='costas';vista.textContent='Ver de frente';
     visor.dataset.lanterna='ligada';teclaLuz.setAttribute('aria-pressed','true');
