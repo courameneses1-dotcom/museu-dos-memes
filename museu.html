@@ -97,6 +97,10 @@ dialog h3{font:400 20px/1.2 Georgia,serif;color:var(--dourado);margin:20px 0 6px
 .erro{position:absolute;z-index:3;inset:auto 14px 14px;padding:12px;background:#281914}
 @media (max-width:610px){.cabecalho{min-height:65px;padding:10px 12px}.marca{font-size:16px;gap:.3rem}.marca span{font-size:12px}.cabecalho nav{gap:5px}.cabecalho button{padding:6px 7px;font-size:12px}.abertura{align-items:end;padding-bottom:max(70px,calc(env(safe-area-inset-bottom) + 65px));background:linear-gradient(0deg,#1e120ff5 0%,#1e120fa9 39%,transparent 77%)}.cartela{width:min(300px,calc(100% - 152px));padding:9px 10px}.cartela p{font-size:12px}.acoes{gap:4px}.acoes kbd{display:none}.gestos{font-size:10px}.passos{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,40px)}}
 @media (max-width:370px){.marca{font-size:14px}.cabecalho button span:first-child{display:none}.cartela{width:calc(100% - 125px)}.passos{grid-template-columns:repeat(3,32px)}}
+#invocar-querubim {position:absolute;z-index:22;left:50%;top:65%;transform:translate(-50%,-50%);padding:14px 21px;color:#fff2c8;background:#101d20ef;border:1px solid #c7a265;letter-spacing:.04em;white-space:nowrap;cursor:pointer;border-radius:5px}
+#provar-vigilia {color:inherit;background:none;text-decoration:underline;cursor:pointer;font:inherit;border:0;padding:3px}
+#pizza-rodape #pizza-olhos{color:#acf9ea;background:#102f30;border-color:#79ab9b}
+@media(max-width:365px){#pizza-rodape:has(#pizza-olhos:not([hidden])) button{padding-inline:7px}}
 
 .estado-xr{font-size:13px;line-height:1.4;color:#e6cdae;margin:12px 0 15px}
 @media (max-width:470px){.cabecalho:has(#visita-xr:not([hidden])) .marca{white-space:normal;line-height:1.1}.cabecalho button{font-size:11px}}
@@ -440,6 +444,7 @@ THE SOFTWARE.
         <dt>Examinar</dt><dd>Clique ou toque numa obra, pressione E perto dela ou escolha em Salas. Arraste para ver o verso. Use W e S, a roda do mouse ou os botões para ajustar a distância.</dd>
         <dt>Janones</dt><dd>Acione o botão vermelho na sala ou pressione X quando estiver perto da obra.</dd>
         <dt>Voltar</dt><dd>Pressione Esc para sair do exame e continuar a visita.</dd>
+        <dt>Vigília</dt><dd>Pressione K na sala ou <button id="provar-vigilia" type="button">Invocar o querubim</button>. O som acompanha a aparição.</dd>
         <dt>Fotograma</dt><dd>Use Fotograma para salvar a vista atual em PNG. A Fita 03 começa no Pátio Lapidário e também abre em Salas.</dd>
       </dl>
       <p id="estado-grupo" class="estado-xr" role="status" hidden></p>
@@ -541,6 +546,7 @@ THE SOFTWARE.
         <p id="pizza-alerta" hidden></p>
         <span id="pizza-teclas"><kbd>W A S D</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Ctrl</kbd> agachar · <kbd>Q</kbd> escutar · <kbd>F</kbd> luz</span>
         <button type="button" id="pizza-iniciar">Começar <kbd>Enter</kbd></button>
+        <button type="button" id="pizza-olhos" hidden>1ª pessoa</button>
         <button type="button" id="pizza-luz" aria-pressed="true" hidden>Lanterna <kbd>F</kbd></button>
         <button type="button" id="pizza-vista" hidden>Ver de frente</button>
         <button type="button" id="pizza-sair">Sair <kbd>Esc</kbd></button>
@@ -3537,9 +3543,12 @@ function montarElonMosca() {
   }
   function relief(x,y){
     const ax=Math.abs(x);
-    return .29*gauss(ax,y,.99,-.19,.47,.4)-.18*gauss(ax,y,.72,.18,.43,.24)
+    return .218*gauss(ax,y,.99,-.19,.47,.4)-.139*gauss(ax,y,.72,.18,.43,.24)
       +.15*gauss(ax,y,.65,.49,.55,.23)+.25*gauss(x,y,0,-1.52,.65,.35)
-      +.13*gauss(x,y,0,-.86,.72,.29);
+      +.13*gauss(x,y,0,-.86,.72,.29)
+      +.178*gauss(x,y,0,-.185,.225,.38)+.089*gauss(ax,y,.24,-.37,.19,.14)
+      -.04*gauss(ax,y,.41-(y+.51)*.68,-.69,.061,.23)
+      +.047*gauss(x,y,0,-.956,.418,.068);
   }
   function surface(x,y){
     const [w,d,off]=perfil(y),cos=Math.sqrt(Math.max(0,1-(x/w)**2));
@@ -3567,14 +3576,15 @@ function montarElonMosca() {
     const oi=[];for(let k=0;k<pts.length;k++)oi.push(0,k+1,1+(k+1)%pts.length);
     malha([...oc,...pts.flat()],oi,0xe9d5b3,rosto);
     bola(0x526366,...oc,.094,.085,.033,rosto);bola(tinta,oc[0],oc[1],oc[2]+.025,.048,.057,.024,rosto);
-    linha(pts.slice(0,5),.041,tinta,rosto);
+    bola(0xfaf2d3,oc[0]-.027,oc[1]+.027,oc[2]+.049,.017,.018,.009,rosto);
+    linha(pts.slice(0,5),.026,tinta,rosto);
     marca([[.34,.035],[.65,-.025],[.92,.035],[1.06,.11]].map(([x,y])=>[s*x,y]),.021,sombra);
-    marca([[.26,.37],[.48,.465],[.76,.49],[1.0,.475],[1.18,.398]].map(([x,y])=>[s*x,y+(s<0?.025:0)]),.092,cabelo,.07);
+    marca([[.26,.37],[.48,.465],[.76,.49],[1.0,.475],[1.18,.398]].map(([x,y])=>[s*x,y+(s<0?.025:0)]),.055,cabelo,.032);
     marca([[.39,-.49],[.56,-.61],[.71,-.83]].map(([x,y])=>[s*x,y]),.019,sombra);
   }
   // Nariz contínuo: ponte estreita, ponta arredondada e asas curtas.
-  const nr=[[-.52,.18,.06],[-.43,.35,.27],[-.31,.34,.51],[-.11,.235,.48],
-    [.17,.18,.31],[.42,.17,.14],[.58,.13,.018]],nv=[],ni=[];
+  const nr=[[-.52,.18,.012],[-.43,.35,.113],[-.31,.34,.289],[-.11,.235,.224],
+    [.17,.18,.141],[.42,.17,.053],[.58,.13,.006]],nv=[],ni=[];
   nr.forEach(([y,w,h],j)=>{
     for(let i=0;i<=16;i++){
       const t=pi*i/16,x=-Math.cos(t)*w;
@@ -3584,8 +3594,8 @@ function montarElonMosca() {
   });
   malha(nv,ni,pele,rosto);
   for(const s of [-1,1]){
-    bola(pele,s*.28,-.38,surface(s*.28,-.38)+.1,.192,.148,.207,rosto);
-    bola(0x704536,s*.26,-.455,surface(s*.26,-.455)+.208,.086,.048,.055,rosto);
+    bola(pele,s*.216,-.38,surface(s*.216,-.38)+.022,.14,.093,.117,rosto);
+    bola(0x704536,s*.198,-.433,surface(s*.198,-.433)+.114,.053,.024,.02,rosto);
   }
   const boca=[[-.68,-.84],[-.47,-.875],[-.21,-.895],[0,-.883],[.21,-.867],[.49,-.83],[.68,-.75]];
   marca([[-.47,-.91],[-.23,-.975],[.02,-.982],[.29,-.935],[.48,-.87]],.067,labio);
@@ -3675,6 +3685,105 @@ function montarCapitaoBaroes(id) {
   function arco(c,x,y,z,w,h,r,a=0,b=tau) {
     trait(c,Array.from({length:33},(_,i)=>[x+w*Math.cos(a+(b-a)*i/32),y+h*Math.sin(a+(b-a)*i/32),z]),r);
   }
+  function esculpirSam(){
+    // Plano orbital afundado, zigomas estreitos e queixo articulado na mesma superfície.
+    const perfis=[[9.41,.09,.27,.43],[9.59,.47,.59,.36],[9.79,.71,.78,.19],
+      [10.1,.854,.874,.094],[10.5,.937,.895,.053],[10.91,1.071,.968,.009],
+      [11.28,1.116,1.018,0],[11.7,1.137,1.02,-.021],[12.04,1.07,.979,-.041],
+      [12.39,.893,.866,-.068],[12.66,.5,.54,-.069],[12.78,.019,.02,-.07]];
+    function curva(y){
+      let i=1;
+      while(i<perfis.length-1&&perfis[i][0]<y)i++;
+      const a=perfis[i-1],b=perfis[i],t=(y-a[0])/(b[0]-a[0]);
+      return [1,2,3].map(k=>a[k]+t*(b[k]-a[k]));
+    }
+    const linha=x=>10.368+.044*(x/.455)**2-.045*x;
+    function planoFacial(x,y){
+      const a=Math.abs(x);
+      const g=(cx,cy,w,h)=>Math.exp(-(((a-cx)/w)**2+((y-cy)/h)**2));
+      return -.157*g(.458,11.27,.32,.161)+.095*g(.48,11.53,.43,.13)
+        +.085*g(.72,10.93,.34,.22)-.06*g(.83,10.59,.18,.19)
+        +.242*g(0,11.15,.126,.48)+.396*g(.008,10.815,.174,.167)
+        +.165*g(.151,10.774,.11,.102)-.047*g(0,10.626,.146,.05)
+        +.092*g(.105,10.44,.452,.215)+.067*g(.083,linha(x)+.037,.285,.047)
+        +.07*g(0,linha(x)-.067,.29,.052)-.028*g(.24+(10.74-y)*.59,10.542,.041,.213)
+        -.024*g(.507,10.395,.043,.065)+.116*g(0,9.965,.387,.154);
+    }
+    function face(x,y,d=.007){
+      const [w,h,z]=curva(y);
+      return [x,y,z+(h+planoFacial(x,y))*Math.sqrt(Math.max(0,1-(x/w)**2))+d];
+    }
+    superficie(pedra,124,105,(u,v)=>{
+      const a=tau*(u-.5),y=9.41+3.37*v,[w,h,z]=curva(y),x=w*Math.sin(a),c=Math.cos(a);
+      return [x,y,z+c*h+Math.max(0,c)*planoFacial(x,y)];
+    });
+    for(const s of [-1,1]){
+      oval(pedra,s*1.075,10.994,-.038,.202,.352,.163,-s*.113);
+      oval(plano,s*1.18,11.015,.084,.088,.175,.042);
+      const x=s*.447,y=11.274+s*.011;
+      const olho=(u,v)=>{
+        const t=u*2-1,f=Math.sin(Math.PI*u)**.61;
+        return face(x+s*t*.232,y+t*.01+f*(v*.15-.069),.025+.061*f*Math.sin(Math.PI*v));
+      };
+      superficie(0xe0d7c2,30,10,olho);
+      const [a,b,c]=olho(.496,.56);
+      oval(0x536f7a,a,b,c,.079,.072,.016);
+      oval(0x28363e,a,b,c+.014,.038,.04,.008);
+      oval(0xead9ae,a-.021,b+.026,c+.022,.012,.011,.008);
+      for(const superior of [false,true]){
+        const l=superior?1:-1;
+        superficie(pedra,30,6,(u,v)=>{
+          const [xo,yo]=olho(u,Number(superior));
+          return face(xo,yo+l*v*Math.sin(Math.PI*u)*.097,.026*(1-v)+.025*Math.sin(v*Math.PI));
+        });
+        const pontos=Array.from({length:25},(_,i)=>olho(i/24,Number(superior)));
+        trait(superior?0x594a42:0x977b62,pontos,pontos.map((_,i)=>.003+(superior?.013:.006)*Math.sin(Math.PI*i/24)),6);
+      }
+      const traço=(cor,p,t)=>trait(cor,p.map(([u,v])=>face(s*u,v,.011)),t,8);
+      traço(0x4c4036,[[.17,11.536],[.28,11.57],[.46,11.584],[.637,11.58],[.8,11.508]],
+        [.016,.046,.043,.028,.009]);
+      traço(0x987e68,[[.25,11.112],[.43,11.08],[.58,11.105],[.67,11.15]],[.004,.012,.009,.002]);
+      traço(0x503b36,[[.07,10.708],[.143,10.724],[.20,10.738]],[.004,.021,.006]);
+      traço(0xb59881,[[.256,10.68],[.398,10.55],[.485,10.416]],[.003,.009,.002]);
+    }
+    for(const lado of [-1,1])superficie(lado>0?0x9d7868:0xb88b74,48,7,(u,v)=>{
+      const x=.91*(u-.5),m=Math.sin(Math.PI*u);
+      return face(x,linha(x)+lado*v*m*(lado>0?.069:.083),.011+m*Math.sin(v*Math.PI)*.028);
+    });
+    const labios=Array.from({length:35},(_,i)=>{const x=.91*(i/34-.5);return face(x,linha(x),.015);});
+    trait(0x533f37,labios,labios.map((_,i)=>.006+.009*Math.sin(Math.PI*i/34)),7);
+    // A barba pirata segue o contorno real do maxilar e deixa os lábios livres.
+    function barba(u,v){
+      const a=2*u-1, y0=10.155+.632*Math.abs(a)**1.55;
+      const y=y0-(.74+.52*Math.abs(a))*v;
+      const x=a*(.91-.405*v**1.7),p=face(x,Math.max(9.59,y),.018);
+      p[1]=y;p[2]+=.06*Math.sin(Math.PI*v)+.018*Math.sin(128*u+v*5);
+      return p;
+    }
+    superficie(0x453b38,104,23,barba);
+    for(let i=0;i<=54;i++){
+      const u=i/54;
+      const mecha=Array.from({length:12},(_,j)=>{
+        const p=barba(u+.008*Math.sin(j*.67+i),j/11);
+        p[2]+=.009;p[1]-=.17*(j/11)**3*(1+.37*Math.cos(i));return p;
+      });
+      trait(i%7?0x463a34:0x766254,mecha,mecha.map((_,j)=>.003+.017*Math.sin(Math.PI*j/11)),5);
+    }
+    function topete(a,t){
+      const sa=Math.sin(a),co=Math.cos(a);
+      const base=11.53+.473*co-.11*sa+.037*Math.cos(a*9)+.097*Math.sin(4*a);
+      const h=base+(12.73-base)*t;
+      const [w,d,z]=curva(h);
+      const onda=Math.sin(Math.PI*t),v=.022+onda*(.057+.013*Math.cos(32*a+t*8));
+      return [(w+v)*sa-.117*t*onda,h+.044*onda,z+(d+v)*co-.07*t*onda];
+    }
+    superficie(0x574837,96,22,(u,v)=>topete(u*tau,v));
+    for(let i=0;i<96;i++){
+      const a=i*tau/96;
+      const mecha=Array.from({length:12},(_,j)=>topete(a-.218*j/11+.022*Math.sin(j*.83+i),.01+.78*j/11));
+      trait(i%4?0x56473b:0x766455,mecha,mecha.map((_,j)=>.004+.016*Math.sin(Math.PI*j/11)),6);
+    }
+  }
   function esculpirDario() {
     // Whitish stone remains visible between the darker inlays of the eyes and frame.
     const aneis = [
@@ -3684,7 +3793,7 @@ function montarCapitaoBaroes(id) {
       [12.83,.63,.57,-.155],[13.03,.02,.03,-.18]
     ];
     const gauss = (x,y,cx,cy,rx,ry) => Math.exp(-(((x-cx)/rx)**2 + ((y-cy)/ry)**2));
-    const linhaDaBoca=x=>10.43-.022*(1-(x/.43)**2)+.016*x/.43;
+    const linhaDaBoca=x=>10.425-.035*(1-(x/.43)**2)+.018*x/.43;
     function perfil(y) {
       let i=1;
       while (i<aneis.length-1 && y>aneis[i][0]) i++;
@@ -3729,6 +3838,9 @@ function montarCapitaoBaroes(id) {
       const írisX=x-.019,írisY=y+.018,írisZ=frente(írisX,írisY)+.047;
       oval(0x625f59,írisX,írisY,írisZ,.067,.068,.013);
       oval(0x353337,írisX-.002,írisY,írisZ+.011,.027,.032,.008);
+      oval(0xe7d7b5,írisX-.018,írisY+.024,írisZ+.021,.010,.009,.005);
+      trait(0x806552,Array.from({length:17},(_,i)=>curvaOlho(i/16,1)),.009,6);
+      trait(0xa98971,[[.22,11.17],[.41,11.14],[.64,11.17],[.76,11.23]].map(([u,v])=>sobreRosto(s*u,v,.009)),[.003,.01,.008,.002]);
       for (const superior of [false,true]) {
         superficie(pedra,26,7,(u,v)=>{
           const [ex,ey]=curvaOlho(u,superior?1:0);
@@ -3742,8 +3854,9 @@ function montarCapitaoBaroes(id) {
 
       const aro=Array.from({length:49},(_,i)=>{
         const a=i*tau/48;
-        const dx=Math.cos(a),dy=Math.sin(a);
-        return [s*(.485+dx*.418*(1+.14*dy)),11.32+dy*.249+.019*dx,1.165-.124*dx-.039*dy];
+        const curva=v=>Math.sign(v)*Math.abs(v)**.74;
+        const dx=curva(Math.cos(a)),dy=curva(Math.sin(a));
+        return [s*(.485+dx*.423*(1+.105*dy)),11.328+dy*.222+.019*dx,1.165-.124*dx-.039*dy];
       });
       trait(armacao,aro,aro.map((_,i)=>.018+.009*Math.max(0,Math.sin(i*tau/48))),12);
       trait(armacao,[[s*.853,11.48,1.062],[s*1.025,11.46,.834],[s*1.175,11.40,.37],[s*1.228,11.35,-.051],[s*1.213,11.23,-.17]],
@@ -3872,43 +3985,7 @@ function montarCapitaoBaroes(id) {
         [s*(1.54+i*.33),9.41-i*.12,.15],[s*(1.69+i*.34),9.66-i*.10,-.07]],[.17,.18,.13,.012]);
     }
   }else{
-    const rosto=[
-      [9.49,.20,.34,0,.36],[9.68,.57,.68,0,.24],[9.94,.82,.80,0,.16],[10.32,.96,.90,0,.07],[10.92,1.10,1.02],
-      [11.43,1.15,1.00],[11.95,1.10,.98],[12.39,.94,.87],[12.67,.42,.48],[12.72,.02,.04]
-    ];
-    torno(pedra,rosto,52);
-    for(const s of [-1,1]){
-      const x=s*.465,y=11.33;
-      oval(plano,s*.71,10.87,.73,.405,.305,.137,s*.24);
-      oval(plano,s*1.1,10.96,-.015,.24,.39,.18,s*.09);
-      oval(sombra,s*1.15,10.99,.127,.11,.22,.045);
-      oval(sombra,x,y,.986,.363,.152,.105);
-      oval(0xd8c8ae,x,y,1.039,.276,.10,.093);
-      oval(0x494b47,x-.023,y,1.126,.071,.083,.026);
-      trait(cabelo,[[x-s*.34,11.56,1.05],[x-s*.11,11.63,1.075],[x+s*.16,11.66,1.02],[x+s*.34,11.59,.94]],[.064,.095,.08,.026]);
-      trait(plano,[[x-s*.26,11.19,1.031],[x,11.12,1.047],[x+s*.27,11.17,.985]],.025);
-    }
-    trait(pedra,[[0,11.55,.976],[0,11.25,1.09],[.012,10.97,1.28],[.015,10.84,1.36]],[.15,.15,.184,.14],15);
-    for(const s of [-1,1]){
-      oval(plano,s*.157,10.83,1.19,.13,.093,.14);
-      oval(sombra,s*.145,10.80,1.295,.065,.033,.041);
-      trait(plano,[[s*.31,10.75,1.006],[s*.46,10.58,.996],[s*.51,10.35,.959]],.024);
-    }
-    const lab=.397;
-    trait(plano,[[-lab,10.4,.982],[-.18,10.45,1.081],[0,10.43,1.093],[.18,10.45,1.082],[lab,10.4,.982]],[.025,.067,.05,.06,.025]);
-    trait(sombra,[[-lab,10.39,.999],[-.19,10.391,1.12],[.12,10.385,1.125],[lab,10.4,1.006]],.022);
-    oval(pedra,0,10.31,1.033,.32,.087,.105);
-    // A barba talhada prolonga a mandíbula do capitão sem encobrir o rosto.
-    torno(0x343238,[[9.30,.38,.45,0,.30],[9.55,.73,.65,0,.28],[9.86,.93,.76,0,.19],
-      [10.14,.96,.80,0,.10],[10.32,.72,.51,0,-.14]],40,.055);
-    for(let i=-8;i<=8;i++){
-      const x=i*.102,y=9.32+.53*Math.abs(x),z=1.01-.43*x*x;
-      trait(i%4?0x3d383c:0x68605c,[[x,10.26+Math.abs(x)*.33,z],[x*.83,9.93,z+.10],
-        [x*.68+.08,y,z-.17]],[.041,.069,.016],8);
-    }
-    oval(cabelo,0,12.22,-.10,1.12,.60,.94);
-    for(let i=-6;i<=6;i++)trait(i%2?cabelo:plano,[[i*.151,12.03+.09*Math.cos(i),.81-.008*i*i],
-      [i*.147-.16,12.42,.75-.008*i*i],[i*.13-.26,12.60,.33]],[.059,.116,.045]);
+    esculpirSam();
     // Chapéu de convés assimétrico em feltro, com a pluma virada contra o vento.
     superficie(dobra,60,6,(u,v)=>{
       const a=u*tau,r=.66+v*1.16, w=Math.sin(a);
@@ -5889,7 +5966,8 @@ function instalarBordões(cena,visor,camera,agendar){
     return melhor;
   }
   window.addEventListener('pagehide',parar);
-  return {instalar,tocar,parar,alvo,atualizar(sala,ocupado){
+  return {instalar,tocar,parar,alvo,atualizar(sala,ocupado,exame=false){
+    for(const b of botões.values())b.face.parent.visible=!exame&&!ocupado&&b.sala===sala;
     if(salaTocando&&(sala!==salaTocando||ocupado))parar();
   }};
 }
@@ -7158,8 +7236,9 @@ function esqueletoDoVisitante(corpo,{telefone:temTelefone=true,rebaixo=.060,apoi
   return atuar;
 }
 
-async function montarVisitante(cena,loader,dados,bloqueado,estandes,efeito) {
-  const {scene:corpo}=await loader.parseAsync(dados,'');
+async function montarVisitante(cena,loader,dados,bloqueado,estandes,efeito,acabamento) {
+  const corpo=dados.isObject3D?dados:(await loader.parseAsync(dados,'')).scene;
+  acabamento?.(corpo,'visitante');
   const {y:altura}=new THREE.Box3().setFromObject(corpo,true).getSize(new THREE.Vector3());
   const pessoa=new THREE.Group();
   pessoa.name='Visitante autônomo';
@@ -7530,6 +7609,496 @@ function instalarOcorrencias(cena,visor,agendar){
   }};
 }
 
+// A Vigília. A geometria, as penas, a gravura e as íris só nascem na primeira aparição.
+function construirVigilia(){
+  const raiz=new THREE.Group(), corpo=new THREE.Group(), roda=new THREE.Group();
+  raiz.name='Vigília · rodas viventes'; raiz.add(corpo);corpo.add(roda);
+  const tau=2*Math.PI, rand=aleatorio(7021);
+  const basico=op=>new THREE.MeshBasicMaterial({toneMapped:false,fog:false,...op});
+  function juntar(pai,g,m,x=0,y=0,z=0){
+    const o=new THREE.Mesh(g,m);o.position.set(x,y,z);pai.add(o);return o;
+  }
+  function estampar(tamanho,cores,raio){
+    return textura(tamanho,tamanho,(c,w)=>{
+      const r=w/2; c.translate(r,r);
+      const grad=c.createRadialGradient(0,0,0,0,0,r);
+      for(const [d,cor] of cores)grad.addColorStop(d,cor);
+      c.fillStyle=grad;c.fillRect(-r,-r,w,w);
+      if(raio)raio(c,r);
+    });
+  }
+  const iris=estampar(512,[[0,'#040609'],[.21,'#020303'],[.245,'#edbc48'],[.285,'#683714'],
+    [.39,'#e99536'],[.51,'#957739'],[.62,'#537c6c'],[.699,'#142826'],[.72,'#130c0b'],
+    [.735,'#ffedc0'],[.84,'#e7b997'],[.96,'#812d20'],[1,'#2e0d10']],(c,r)=>{
+    for(let n=0;n<2380;n++){
+      const a=rand()*tau, s=.235+rand()*.355, fin=Math.min(.70,s+.03+rand()*.32);
+      c.lineWidth=.3+rand()*1.55;
+      c.strokeStyle=rand()<.5?'rgba(12,8,14,.43)':'rgba(255,235,149,.56)';
+      c.beginPath();c.moveTo(Math.cos(a)*s*r,Math.sin(a)*s*r);
+      c.lineTo(Math.cos(a+.013)*fin*r,Math.sin(a+.013)*fin*r);c.stroke();
+    }
+    for(let n=0;n<98;n++){
+      c.beginPath();let a=rand()*tau;
+      for(let i=0;i<10;i++){
+        a+=.04*(rand()-.5);const d=(1-i*.026)*r;
+        c.lineTo(Math.cos(a)*d,Math.sin(a)*d);
+      }
+      c.strokeStyle='rgba(124,30,18,.48)';c.lineWidth=.45+rand();c.stroke();
+    }
+    const brillo=c.createRadialGradient(-.28*r,-.55*r,0,0,-.36*r,.87*r);
+    brillo.addColorStop(0,'rgba(193,246,255,.4)');brillo.addColorStop(.69,'rgba(78,166,251,0)');
+    c.fillStyle=brillo;c.fillRect(-r,-r,2*r,2*r);
+    for(const [x,y,s] of [[-.29,-.4,.102],[-.13,-.48,.042],[.36,.37,.026]]){
+      c.fillStyle='#ffffed'; c.beginPath();c.ellipse(x*r,y*r,s*r,s*r*.72,-.51,0,tau);c.fill();
+    }
+  });
+  const metal=textura(512,128,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,0,h);
+    ['#391906','#ca884a','#ffeb9f','#965521','#52301e','#af6f38','#f6d97d','#442616'].forEach((v,i)=>g.addColorStop(i/7,v));
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    for(let i=0;i<5300;i++){
+      c.fillStyle=rand()>.42?'#26110e47':'#fff8c942';
+      c.fillRect(rand()*w,rand()*h,rand()*4,.5+rand());
+    }
+    for(let i=0;i<32;i++){
+      c.strokeStyle='#ffcd6d';c.lineWidth=2;c.beginPath();
+      c.moveTo(16*i,42);c.lineTo(16*i+8,69);c.lineTo(16*i+16,42);c.stroke();
+    }
+  });
+  metal.wrapS=THREE.RepeatWrapping;metal.repeat.x=4;
+  const ouro=new THREE.MeshStandardMaterial({map:metal,metalness:.57,roughness:.29,emissive:0x673514,emissiveMap:metal,emissiveIntensity:.85});
+  const fio=basico({color:0xffd781}),vista=basico({map:iris}), breu=basico({color:0x341211});
+  const cristal=new THREE.CircleGeometry(1,56);
+  const estrela=new THREE.Object3D();
+  function instancias(pai,geo,mat,n){
+    const obj=new THREE.InstancedMesh(geo,mat,n);obj.frustumCulled=false;pai.add(obj);return obj;
+  }
+  function por(obj,i,x,y,z,a,w,h=w,d=w){
+    estrela.position.set(x,y,z);estrela.rotation.set(0,0,a);estrela.scale.set(w,h,d);
+    estrela.updateMatrix();obj.setMatrixAt(i,estrela.matrix);
+  }
+  const plumagem=textura(384,128,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,0,128);
+    ['#81350e','#d3a461','#fff7da','#90735b','#ffe6a5','#b45524'].forEach((v,i)=>g.addColorStop(i/5,v));
+    for(let i=0;i<360;i++){
+      const x=i+6,e=Math.sin(Math.pow(i/360,.78)*Math.PI);
+      for(const sinal of [-1,1]){
+        c.strokeStyle=g;c.globalAlpha=.57+rand()*.42;c.lineWidth=1.9;
+        c.beginPath();c.moveTo(x,64);
+        const t=(42+rand()*10)*e;
+        c.quadraticCurveTo(x+t*.63,64+sinal*t*.33,x+t*1.07,64+sinal*t);c.stroke();
+      }
+    }
+    c.strokeStyle='#fff3cc';c.lineWidth=2.4;c.beginPath();c.moveTo(1,64);c.lineTo(369,64);c.stroke();
+  });
+  const pluma=new THREE.PlaneGeometry(1,1,12,2);
+  const v=pluma.attributes.position;
+  for(let i=0;i<v.count;i++){
+    const u=v.getX(i)+.5; v.setXYZ(i,u,v.getY(i)-u*u*.23,Math.sin(u*Math.PI)*.075);
+  }
+  const pena=basico({map:plumagem,alphaTest:.29,side:THREE.DoubleSide});
+  const asas=[];
+  for(const lado of [-1,1]){
+    for(let j=0;j<3;j++){
+      const asa=new THREE.Group();corpo.add(asa);asa.scale.x=lado;
+      asa.position.set(lado*.34,(1-j)*.21,-.32-j*.05);
+      const penas=instancias(asa,pluma,pena,28);
+      for(let i=0;i<28;i++){
+        const k=i%14, base=i>=14;
+        const largura=(1.34-.037*k)*(base?.59:1)*(j===1?1:.93);
+        por(penas,i,0,.013*k,.007*i,(1-j)*.94+.22+k*.050,largura,base?.21:.31,.82);
+      }
+      asas.push({asa,lado,j});
+    }
+  }
+  const aros=[];
+  for(const [n,r] of [.62,.83,1.055].entries()){
+    const aro=new THREE.Group();roda.add(aro);
+    juntar(aro,new THREE.TorusGeometry(r,.062,12,112),ouro);
+    for(const t of [-1,1])juntar(aro,new THREE.TorusGeometry(r+t*.062,.0075,5,104),fio);
+    const qtd=9+n*3;
+    const olhos=instancias(roda,cristal,vista,qtd);
+    const bordas=instancias(roda,new THREE.TorusGeometry(1,.14,6,28),ouro,qtd);
+    const broches=instancias(aro,new THREE.OctahedronGeometry(.038),fio,qtd*4);
+    for(let i=0;i<qtd*4;i++){
+      const a=(i+.5)*tau/(qtd*4);
+      por(broches,i,r*Math.cos(a),r*Math.sin(a),.037,a,.85,1.05,.8);
+    }
+    aros.push({aro,olhos,bordas,r,qtd,n});
+  }
+  const centro=new THREE.Group();corpo.add(centro);centro.position.z=.48;
+  juntar(centro,new THREE.SphereGeometry(.48,48,26),ouro).scale.z=.54;
+  juntar(centro,new THREE.TorusGeometry(.423,.039,10,84),breu,0,0,.164);
+  const pupila=juntar(centro,cristal,vista,0,0,.269);
+  const limbo=juntar(centro,new THREE.TorusGeometry(.433,.014,8,88),fio,0,0,.23);
+  const halo=estampar(256,[[0,'#ffffe4'],[.35,'#ffbf46bb'],[.59,'#f37a2442'],[1,'#f3650800']]);
+  const fulgor=juntar(corpo,new THREE.PlaneGeometry(4.55,4.55),basico({map:halo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),0,0,-.74);
+  const raios=instancias(corpo,new THREE.ConeGeometry(1,1,4),fio,128);
+  for(let i=0;i<128;i++){
+    const a=tau*i/128,l=.09+rand()*.23+(i%8===0?.27:0),d=1.1+l*.5;
+    por(raios,i,Math.cos(a)*d,Math.sin(a)*d,-.58,a-Math.PI*.5,.007,l,.008);
+  }
+  const selo=textura(1024,230,(c,w)=>{
+    c.lineCap='round';c.lineJoin='round';c.textAlign='center';
+    c.shadowColor='#19f8dc';c.shadowBlur=19;c.fillStyle='#d4ffef';c.strokeStyle='#44ffd9';
+    c.font='600 78px Georgia,serif';
+    for(let i=0;i<3;i++)c.fillText('N Ã O   T E M A S',w/2,141);
+    c.lineWidth=3;
+    for(const y of [36,190]){
+      for(let j=0;j<25;j++){
+        const x=114+j*33;c.beginPath();c.moveTo(x,y-12);c.lineTo(x,y+12);
+        for(let k=0;k<3;k++){
+          const sinal=rand()>.5?1:-1;
+          c.moveTo(x,y+k*10-10);c.lineTo(x+10*sinal,y+(rand()-.5)*25);
+        }
+        if(rand()<.5){c.moveTo(x+6,y);c.arc(x,y,6,0,tau);}
+        c.stroke();
+      }
+    }
+  });
+  const inscricao=juntar(corpo,new THREE.PlaneGeometry(2.54,.57),basico({map:selo,transparent:true,depthTest:false,depthWrite:false}),0,-1.14,.52);
+  inscricao.renderOrder=94;
+  const reflexo=juntar(raiz,new THREE.PlaneGeometry(5.2,3.5),basico({map:halo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),0,-1.76,0);
+  reflexo.rotation.x=-Math.PI/2;
+  const ponto=new THREE.Vector3();
+  const eclipse=estampar(192,[[0,'#170d1b66'],[.29,'#1409149c'],[.84,'#050c1aea'],[1,'#050c1aea']]);
+  const sombra=juntar(raiz,new THREE.PlaneGeometry(24,24),basico({map:eclipse,transparent:true,depthWrite:false}),0,0,-.88);
+  sombra.renderOrder=-5;
+  const bruma=estampar(192,[[0,'#fff'],[1,'#fff0']],(c,r)=>{
+    const w=r*2, img=c.createImageData(w,w);
+    c.setTransform(1,0,0,1,0,0);
+    const grade=Float32Array.from({length:128*128},rand);
+    function n(x,y){
+      const i=Math.floor(x), j=Math.floor(y), k=i+j*128;
+      const u=x-i,v=y-j;
+      return (grade[k]*(1-u)+grade[k+1]*u)*(1-v)+(grade[k+128]*(1-u)+grade[k+129]*u)*v;
+    }
+    for(let i=0;i<w*w;i++){
+      const x=i%w,y=Math.floor(i/w),d=Math.hypot(x-r,y-r)/r;
+      let valor=0;
+      for(let f=0;f<6;f++){
+        const s=(2**f)/52;
+        valor+=n(x*s,y*s)*(.45*.63**f);
+      }
+      img.data.set([247,238,218,255*Math.max(0,Math.min(1,(valor-.29)*3))*(1-Math.min(1,d*d))**2],i*4);
+    }
+    c.putImageData(img,0,0);
+  });
+  const fumaca=[];
+  for(let i=0;i<27;i++){
+    const a=rand()*tau, r=rand()*.95;
+    const mat=new THREE.SpriteMaterial({map:bruma,color:i%4?0x948175:0xffdfa1,transparent:true,depthWrite:false,fog:false});
+    const s=new THREE.Sprite(mat);raiz.add(s);
+    fumaca.push({s,x:r*Math.cos(a),y:r*Math.sin(a),vel:rand()+.42,a});
+  }
+  raiz.visible=false;
+  function animar(t,reduzir){
+    const tempo=reduzir?.6:t;
+    corpo.visible=t<4.25;
+    corpo.position.y=.048*Math.sin(tempo*2.7);
+    const piscar=reduzir?1:Math.min(1,.06+Math.abs(tempo-2.82)*9,tempo*6+.1);
+    pupila.scale.set(.418,.418*piscar,1);limbo.scale.y=piscar;
+    centro.position.x=.032*Math.sin(tempo*1.8);
+    fulgor.material.opacity=.47+.12*Math.sin(tempo*4);
+    for(const {asa,lado,j} of asas)asa.rotation.z=lado*.093*Math.cos(tempo*2+j);
+    for(const {aro,olhos,bordas,r,qtd,n} of aros){
+      aro.rotation.set(.78*Math.sin(tempo*.69+2*n),.78*Math.cos(tempo*.56+n*2.8),(n%2?-1:1)*tempo*(.29+.1*n));
+      for(let i=0;i<qtd;i++){
+        const a=i*tau/qtd;
+        ponto.set(Math.cos(a)*r,Math.sin(a)*r,0).applyQuaternion(aro.quaternion);
+        const {x,y,z}=ponto,abertura=reduzir?1:Math.min(1,.11+Math.abs(Math.sin(tempo*1.5+i*2.2+n))*8);
+        const tamanho=.097+.008*n;
+        por(olhos,i,x,y,z+.089,0,tamanho,tamanho*abertura,.05);
+        por(bordas,i,x,y,z+.085,0,tamanho*1.06,tamanho*abertura*1.06,.12);
+      }
+      olhos.instanceMatrix.needsUpdate=bordas.instanceMatrix.needsUpdate=true;
+    }
+    inscricao.material.opacity=Math.max(0,Math.min(1,(t-.22)*4));
+    reflexo.material.opacity=.38*Math.max(0,Math.min(1,(5.3-t)*1.4));
+    const f=Math.max(0,t-4.09);
+    sombra.material.opacity=.92*Math.max(0,1-f/2.45);
+    for(const {s,x,y,vel,a} of fumaca){
+      s.visible=f>0;
+      if(!s.visible)continue;
+      const avance=reduzir?0:f*vel;
+      s.position.set(x*(1+avance*.33)+Math.sin(a+avance)*.13,y+avance*.51,.3+avance*.15);
+      s.scale.setScalar(.78+avance*.75);s.material.rotation=a+avance*.48;
+      s.material.opacity=.78*Math.min(1,f*9)*Math.max(0,1-f/2.55)**1.45;
+    }
+  }
+  return {raiz,animar};
+}
+
+function instalarVigilia(cena,camera,visor,agendar,obterSom,arquivo){
+  let criatura,inicio=null,despertar,fonte,voz,ultimo;
+  const sorte=()=>135000+Math.random()*195000;
+  let espera=sorte(),vezes=0;
+  function preparar(){
+    const som=obterSom();
+    if(som&&!voz)voz=fetch(arquivo).then(r=>r.arrayBuffer()).then(b=>som.decodeAudioData(b)).catch(()=>null);
+    return som;
+  }
+  function silencio(){
+    if(fonte){try{fonte.stop();}catch{}fonte=null;}
+  }
+  function chamar(forcar){
+    if(inicio!==null)return;
+    vezes++;
+    if(!criatura){criatura=construirVigilia();cena.add(criatura.raiz);}
+    const obj=criatura.raiz;
+    camera.updateMatrixWorld();
+    const direcao=camera.getWorldDirection(new THREE.Vector3());
+    const distancia=2.45;
+    const campo=distancia*Math.tan(camera.fov*Math.PI/360)/camera.zoom;
+    obj.position.copy(camera.position).addScaledVector(direcao,distancia);
+    obj.quaternion.copy(camera.quaternion);
+    obj.scale.setScalar(Math.min(campo*.56,campo*camera.aspect*.52));
+    obj.visible=true;
+    visor.dataset.vigilia='presença';visor.dataset.rodas='3';visor.dataset.olhos='37';
+    visor.dataset.vigiliaModo=forcar?'teste':'aleatório';
+    const som=preparar();const id=vezes;
+    if(som)voz?.then(b=>{
+      if(!b||id!==vezes||inicio===null||som.state!=='running')return;
+      const volume=som.createGain();volume.gain.value=.46;
+      fonte=som.createBufferSource();fonte.buffer=b;fonte.connect(volume);volume.connect(som.destination);
+      fonte.start(som.currentTime+.18);visor.dataset.vozVigilia='Não temas';
+      const tom=som.createOscillator(),nivel=som.createGain(),agora=som.currentTime;
+      tom.type='sine';tom.frequency.setValueAtTime(112,agora);tom.frequency.exponentialRampToValueAtTime(36,agora+2.9);
+      nivel.gain.setValueAtTime(.001,agora);nivel.gain.linearRampToValueAtTime(.078,agora+.12);nivel.gain.exponentialRampToValueAtTime(.001,agora+3.4);
+      tom.connect(nivel);nivel.connect(som.destination);tom.start();tom.stop(agora+3.5);
+    });
+    inicio=0;
+    criatura.animar(.01,redutor.matches);
+    agendar();
+  }
+  function terminar(){
+    if(criatura)criatura.raiz.visible=false;
+    silencio();inicio=null;espera=sorte();
+    delete visor.dataset.vigilia;delete visor.dataset.vozVigilia;
+    agendar();
+  }
+  function atualizar(agora,livre){
+    const dt=ultimo===undefined?0:Math.max(0,agora-ultimo);ultimo=agora;
+    if(!livre||document.hidden){
+      if(despertar){clearTimeout(despertar);despertar=null;}
+      ultimo=undefined;
+      if(inicio!==null)terminar();
+      return false;
+    }
+    if(inicio===null&&!redutor.matches){
+      espera-=dt;
+      if(espera<=0)chamar(false);
+      else if(!despertar)despertar=setTimeout(()=>{despertar=null;agendar();},espera+20);
+    }
+    if(inicio===null)return false;
+    if(despertar){clearTimeout(despertar);despertar=null;}
+    // Uma compilação de shader no primeiro quadro não pode consumir a aparição.
+    inicio+=Math.min(dt,320);
+    const t=inicio*.001;
+    if(t>=6.65){terminar();return false;}
+    criatura.animar(t,redutor.matches);
+    if(t>=4.25&&visor.dataset.vigilia!=='fumaça')visor.dataset.vigilia='fumaça';
+    return true;
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)atualizar(performance.now(),false);else agendar();});
+  return {atualizar,provocar:()=>chamar(true),preparar,terminar};
+}
+
+// A escala, o contraste e o acabamento principal variam com o tamanho real da obra.
+// As superfícies de leitura (placas, logos, cópias de arquivo) mantêm a impressão original.
+const ACABAMENTOS_PALACIO={
+  'bilete':['papel',1.6,.22],'luva':['calcario',1.24,.26],'sanduiche':['gesso',1.8,.17],
+  'moicano':['marmore',1.28,.22],'nazare':['calcario',1.55,.19],'clone':['gesso',1.42,.21],
+  'peixe':['bronze',1.43,.25],'janones':['bronze',1.75,.23],'bilu':['bronze',1.91,.34],
+  'cebolinha':['papel',1.8,.22],'imperador-luva':['marmore',.96,.23],
+  'trono':['marmore',1.18,.18],'imperial':['lapis',.69,.24],
+  'taca-pau':['madeira',1.75,.32],'jessica':['esmalte',2.37,.23],
+  'alegria':['tecido',1.77,.32],'fogo-bicho':['ferro',2.18,.32],
+  'galvao':['bronze',1.9,.33],'deselegante':['papel',2.26,.19],
+  'claudia':['tecido',1.57,.37],'cilada':['ferro',2.75,.3],
+  'luiza-canada':['couro',1.98,.31],'forninho':['esmalte',1.71,.26],
+  'cera-morgan':['cera',2.4,.16],'cera-michael':['seda',2.13,.23],
+  'cera-senna':['carbono',2.45,.24],'cera-jailson':['tecido',2.18,.21],
+  'ilha-epstein':['bronze',1.25,.34],'cera-epstein':['cera',2.3,.17],
+  'michael-show':['seda',1.72,.23],'michael-beam':['tecido',1.81,.17],
+  'michael-abrigo':['tecido',1.64,.24],'elon-mosca':['ferro',.57,.4],
+  'dario-amodei':['marmore',.61,.27],'sam-altman':['basalto',.6,.35],
+  'trump-porco':['marmore',.79,.31],'lula-colossal':['bronze',.82,.34],
+  'putin-urso':['basalto',.95,.34],'xi-panda':['marmore',.85,.26],
+  'dinheiro-encarnado':['ouro',.6,.29],'o-povo':['calcario',1.05,.36],
+  'galo-cego':['terracota',.98,.29],'galo-de-maringa':['terracota',1.08,.34],
+  visitante:['cera',2.4,.16]
+};
+function oficinaDeSuperficies(visor){
+  const vistos=new WeakSet(), tratados=new Map();
+  let atlas;
+  function gravarAtlas(){
+    // Quatro relevos periódicos em uma única textura compartilhada de 256 px.
+    const r=aleatorio(129755), n=256, dados=new Uint8Array(n*n*4);
+    const reticula=Float32Array.from({length:256*256},r);
+    function ruido(x,y,div){
+      const i=x/div,j=y/div, a=Math.floor(i), b=Math.floor(j);
+      const u=i-a,v=j-b,mascara=256/div-1;
+      const ler=(x,y)=>reticula[((y&mascara)<<8)+(x&mascara)];
+      return ((1-u)*ler(a,b)+u*ler(a+1,b))*(1-v)+((1-u)*ler(a,b+1)+u*ler(a+1,b+1))*v;
+    }
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const k=(y*n+x)*4;
+      const nx=x*Math.PI/128,ny=y*Math.PI/128;
+      const veio=ruido(x,y,32)*.54+ruido(x,y,8)*.32+ruido(x,y,2)*.14;
+      const linha=ny*7+Math.cos(nx*2+ny)*1.5+veio*9;
+      dados[k]=Math.min(255,55+veio*163-43*Math.pow(Math.abs(Math.sin(linha)),22)+r()*17);
+      dados[k+1]=Math.min(255,27+ruido(x,y,2)*131+88*r());
+      dados[k+2]=Math.min(255,99+42*Math.sin(32*nx+Math.sin(16*ny))+39*Math.cos(32*ny)+r()*50);
+      dados[k+3]=Math.min(255,95+Math.sin(27*ny+veio*21+Math.sin(nx*2)*2)*42+veio*45+r()*32);
+    }
+    const t=new THREE.DataTexture(dados,n,n);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;
+    t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
+    return t;
+  }
+  function obterTipo(m,id,tipo){
+    const nome=m.name.toLowerCase();
+    if(/retrato-|occipital|morgan freeman|pele-|pele do visitante|orelha|garganta/.test(nome))return 'cera';
+    if(/frente|verso|esquerda|direita/.test(nome)&&m.map)return tipo;
+    if(/vidro|cornea|suco|cristal|espelho|sombra|agua-|tela/.test(nome))return 'polido';
+    if(m.map&&!/jaqueta|jeans|sapatos/.test(nome))return 'impressao';
+    if(/latao|dourad|ouro|bordado|strass/.test(nome))return 'ouro';
+    if(/bronze/.test(nome))return 'bronze';
+    if(/prata|cromo|metal|aro-/.test(nome)||m.metalness>.4)return 'ferro';
+    if(/madeira/.test(nome))return 'madeira';
+    if(/couro|pneu|borracha|sapatos/.test(nome))return 'couro';
+    if(/tecido|jaqueta|camisa|calca|suede|meia|tunika|veludo|jeans/.test(nome))return 'tecido';
+    if(/seda/.test(nome))return 'seda';
+    if(/papel/.test(nome))return 'papel';
+    if(/ardosia|basalto/.test(nome))return 'basalto';
+    if(/osso|marfim/.test(nome))return 'calcario';
+    if(/mp4-|capacete|verniz|azul|anil|tinta/.test(nome))return 'esmalte';
+    return tipo;
+  }
+  function revestir(m,id,perfil){
+    if(!m?.isMeshStandardMaterial||vistos.has(m))return;
+    vistos.add(m);
+    const [base,escala,contraste]=perfil,tipo=obterTipo(m,id,base);
+    m.userData.superficie=tipo;
+    if(m.map&&!dispositivoToque.matches)m.map.anisotropy=Math.max(m.map.anisotropy,2);
+    if(tipo==='impressao'||tipo==='polido'||m.transparent&&m.opacity<.8)return;
+    const metal=/ferro|ouro|bronze/.test(tipo),cera=tipo==='cera',fibra=/tecido|seda|carbono/.test(tipo);
+    const micro=/papel|couro|gesso|terracota|calcario|esmalte/.test(tipo);
+    const canal=tipo==='madeira'?3:fibra?2:cera||micro||metal?1:0;
+    const tom=cera?.075:contraste*(m.map?.58:1);
+    const passo=escala*(cera?3.5:fibra?3.1:metal?1.8:micro?2:1);
+    if(cera){
+      m.metalness=0;
+      m.roughness=m.roughnessMap?.82:.59;
+      if(m.normalMap)m.normalScale.multiplyScalar(.83);
+      if(m.map)m.map.anisotropy=dispositivoToque.matches?1:4;
+      if(/morgan/i.test(m.name))m.color.multiplyScalar(1.08);
+      if(/retrato-senna/.test(m.name)){m.color.multiplyScalar(1.34);m.emissiveMap=m.map;m.emissive.setHex(0x675b4a);}
+      if(/retrato-michael/.test(m.name)){m.color.multiplyScalar(1.035);m.emissiveMap=m.map;m.emissive.setHex(0x352a24);}
+      if(/retrato-jailson|retrato-epstein/.test(m.name))m.roughness=.67;
+    }else if(metal){
+      m.roughness=Math.max(.26,Math.min(m.roughness,.54));
+      m.metalness=Math.min(.78,Math.max(.28,m.metalness));
+    }else if(fibra&&tipo!=='seda')m.roughness=.86;
+    else if(tipo==='esmalte')m.roughness=.32;
+    if(!atlas)atlas=gravarAtlas();
+    const anterior=m.onBeforeCompile,cache=m.customProgramCacheKey();
+    const amostra=new THREE.Vector4(passo,tom,cera?.024:metal?.105:fibra?.091:.075,cera?.10:metal?.18:.047);
+    const faixa=new THREE.Vector4(+(canal===0),+(canal===1),+(canal===2),+(canal===3));
+    m.onBeforeCompile=function(s,r){
+      anterior.call(this,s,r);
+      s.uniforms.gravuraLocal={value:atlas};s.uniforms.pigmentoLocal={value:amostra};s.uniforms.canalLocal={value:faixa};
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 pontoDaOficina;')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\npontoDaOficina=position;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+        uniform sampler2D gravuraLocal;
+        uniform vec4 pigmentoLocal;
+        uniform vec4 canalLocal;
+        varying vec3 pontoDaOficina;`)
+        .replace('#include <color_fragment>',`#include <color_fragment>
+          float pertoOficina=1.0-smoothstep(5.0,18.0,length(vViewPosition));
+          float incisao=0.0;
+          if(pertoOficina>0.002){
+            vec3 po=pontoDaOficina*pigmentoLocal.x;
+            vec4 fibraA=texture2D(gravuraLocal,po.xy+po.z*vec2(0.61,0.36));
+            vec4 fibraB=texture2D(gravuraLocal,po.zy*vec2(1.17,1.83)-po.x*vec2(.34,.65));
+            incisao=(dot(fibraA*.69+fibraB*.31,canalLocal)-.495)*pertoOficina;
+            diffuseColor.rgb*=1.0+incisao*pigmentoLocal.y*2.4;
+          }`)
+        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+          roughnessFactor=clamp(roughnessFactor-incisao*.26,.13,1.0);`)
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+          vec3 detalheLocal=vec3(dFdx(incisao),dFdy(incisao),0.);
+          normal=normalize(normal+detalheLocal*pigmentoLocal.z);
+          float veludoLocal=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*pertoOficina;
+          totalEmissiveRadiance+=diffuseColor.rgb*veludoLocal*vec3(1.0,.77,.57)*pigmentoLocal.w;`);
+    };
+    m.customProgramCacheKey=()=>cache+'-oficina-v1';
+    m.needsUpdate=true;
+  }
+  function tratar(modelo,id){
+    const perfil=ACABAMENTOS_PALACIO[id];
+    if(!perfil)return;
+    const tipos=new Set();let malhas=0;
+    modelo.traverse(o=>{
+      if(!o.isMesh)return;
+      malhas++;
+      for(const mat of [].concat(o.material||[])){
+        revestir(mat,id,perfil);
+        if(mat.userData.superficie)tipos.add(mat.userData.superficie);
+      }
+    });
+    tratados.set(id,{id,malhas,tipos:[...tipos],acabamento:perfil[0]});
+    visor.dataset.superficies=JSON.stringify([...tratados.values()]);
+  }
+  return tratar;
+}
+
+// Os dois GLBs têm o mesmo endereço por conteúdo. Compartilhar só os recursos
+// imutáveis evita decodificar novamente as imagens e os buffers do visitante.
+function duplicarEstruturaDoAcervo(original){
+  const copia=original.clone(true),pares=new Map();
+  function ligar(a,b){
+    pares.set(a,b);
+    for(let i=0;i<a.children.length;i++)ligar(a.children[i],b.children[i]);
+  }
+  ligar(original,copia);
+  for(const [a,b] of pares){
+    if(!a.isSkinnedMesh)continue;
+    const esqueleto=a.skeleton.clone();
+    esqueleto.bones=a.skeleton.bones.map(osso=>pares.get(osso));
+    if(esqueleto.bones.some(o=>!o))return null;
+    b.bind(esqueleto,a.bindMatrix);
+  }
+  return copia;
+}
+
+// A gola envolve a base do pescoço e termina sob as duas lapelas da figura de cera.
+function colarinhoDoRetrato(modelo){
+  const tecido=new THREE.MeshStandardMaterial({color:0x35272b,roughness:.85,side:THREE.DoubleSide});
+  tecido.name='tecido de sarja';
+  const fio=new THREE.MeshStandardMaterial({color:0x7f4240,roughness:.76});
+  const botoes=new THREE.MeshStandardMaterial({color:0xb49d7b,metalness:.55,roughness:.32});
+  const pontos=[],tri=[],borda=[];
+  for(let k=0;k<=48;k++){
+    const a=.13+(Math.PI*2-.26)*k/48,x=Math.sin(a),z=Math.cos(a),frente=Math.max(z,0);
+    const bico=Math.pow(frente,8);
+    const superior=new THREE.Vector3(.064*x,1.554-.026*frente-.009*bico,.019+.063*z);
+    const inferior=new THREE.Vector3(.088*x,1.499-.034*bico,.014+.097*z);
+    pontos.push(...superior.toArray(),...inferior.toArray());borda.push(superior);
+    if(k){const i=k*2;tri.push(i-2,i-1,i,i-1,i+1,i);}
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pontos,3));g.setIndex(tri);g.computeVertexNormals();
+  modelo.add(new THREE.Mesh(g,tecido),new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(borda),52,.0014,5,false),fio));
+  const peitilho=new THREE.Mesh(new THREE.BoxGeometry(.023,.086,.008),tecido);
+  peitilho.position.set(0,1.467,.105);peitilho.rotation.x=-.415;modelo.add(peitilho);
+  for(const y of [-.021,.014]){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.0042,10,6),botoes);b.scale.z=.38;
+    b.position.set(0,y,.005);peitilho.add(b);
+  }
+}
+
 function instalarFliperamaNaGaleria(cena,visor,agendar){
   const porToque=matchMedia('(pointer: coarse)');
   const gabinete=new THREE.Group();
@@ -7722,7 +8291,8 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
   }
   function desenharHud(mensagem,rumo,estado={},resultado=''){
     const {folego=1,voz=false,luz=true,tensao=0,procurando=false}=estado;
-    const chave=[mensagem,rumo,resultado,folego,voz,luz,tensao,procurando].join('|');
+    const {ruido=0,quadroRuido=0}=estado;
+    const chave=[mensagem,rumo,resultado,folego,voz,luz,tensao,procurando,ruido,quadroRuido].join('|');
     if(chave===chaveHud)return;
     chaveHud=chave;
     textoHud.clearRect(0,0,640,480);
@@ -7730,6 +8300,19 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
     textoHud.textBaseline='middle';textoHud.textAlign='left';
     textoHud.fillStyle='#cbffdf';textoHud.font='bold 23px Consolas, monospace';
     if(!resultado){
+      if(ruido>.1){
+        const sorte=aleatorio(quadroRuido+903);
+        textoHud.save();
+        for(let i=0;i<80+ruido*260;i++){
+          const y=sorte()*437;
+          textoHud.globalAlpha=(.05+sorte()*.21)*ruido;
+          textoHud.fillStyle=i%4===0?'#91e5e1':i%3?'#efeadc':'#0e1124';
+          textoHud.fillRect(sorte()*655-50,y,1+Math.pow(sorte(),3)*125,.45+sorte()*2);
+        }
+        textoHud.globalAlpha=.21*ruido;
+        textoHud.fillStyle='#729495';textoHud.fillRect(0,(quadroRuido*13)%435,640,9);
+        textoHud.restore();
+      }
       if(tensao>.29){
         const borda=textoHud.createRadialGradient(320,236,126,320,236,385);
         borda.addColorStop(0,'#13020700');
@@ -8693,8 +9276,17 @@ function instalarPerseguidorPizza(cena,modelo,visor,obstruido,som,{sorte=Math.ra
       visor.dataset.apoio=[peL,peR].map(pe=>pe.getWorldPosition(junta).toArray().map(v=>v.toFixed(3)).join(',')).join('/');
     }
     const livre=andou?linhaLivre(raiz.position,pos,d):visivel;
+    let interferencia=0;
+    if(camera&&livre&&d<9.2){
+      camera.updateMatrixWorld();
+      enquadramento.set(raiz.position.x,1.43,raiz.position.z).project(camera);
+      const {x,y,z}=enquadramento;
+      if(z>0&&z<1&&Math.abs(x)<1&&Math.abs(y)<1&&linhaLivre(camera.position,raiz.position)){
+        interferencia=(1-.68*Math.min(1,Math.hypot(x,y)))*Math.min(1,(9.2-d)/5.6);
+      }
+    }
     return {dist:d,capturou:ativo&&d<.86&&livre,estado,atencao,procura,visivel:livre,
-      ouviu:ativo&&ouviu,enxergou:ativo&&enxergou};
+      ouviu:ativo&&ouviu,enxergou:ativo&&enxergou,interferencia};
   }
   return {resgate,atualizar,encerrar(){rig.esqueleto.dispose();}};
 }
@@ -8800,7 +9392,26 @@ function somDaIlhaPizza({localizar,visor}){
     fonte.start();
   }
   let posicionado=0;
+  let batida=0,resposta=0,ruidoEm=0;
   return {
+    frequencia(agora,n,ruido,alerta,corte){
+      if(corte||encerrado||contexto?.state!=='running')return;
+      const risco=Math.max(ruido,alerta);
+      if((n||risco>.1)&&agora>=batida){
+        const ciclo=Math.max(408,1230-54*n-425*risco);
+        pulso(76+risco*13,32,.019+risco*.044,0,.24,'sine');
+        resposta=agora+ciclo*.21;batida=agora+ciclo;
+      }
+      if(resposta&&agora>=resposta){
+        pulso(58,37,.011+.027*risco,0,.16,'triangle');resposta=0;
+      }
+      if(ruido>.15&&agora>=ruidoEm){
+        const pan=Math.sin(agora*.0017)*.54;
+        pulso(233+ruido*46,197,.009*ruido,pan,.49,'sawtooth');
+        pulso(493,424-24*ruido,.013*ruido,-pan,.54,'triangle');
+        ruidoEm=agora+410-128*ruido;
+      }
+    },
     abertura,
     atualizarPosicao(agora){
       if(agora-posicionado<120||encerrado)return;
@@ -9166,6 +9777,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   const rumo=qs('#pizza-rumo');
   const alerta=qs('#pizza-alerta');
   let visada=0,elevacao=0,frontal=false,alcance=1;
+  let primeiraPessoa=false,passadaDaCamera=0,perda=0,semSinal=false;
   const lume=new THREE.PointLight(0xffd39c,.85,2.9,1.7);
   const sombraJogador=new THREE.Mesh(new THREE.PlaneGeometry(1.28,.87),
     new THREE.MeshBasicMaterial({map:mapaSombra(),transparent:true,depthWrite:false,opacity:.71}));
@@ -9193,11 +9805,13 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
       formas.caixa(tronco,.148,.09,.245,lado*.092,.105,.034);
     }
     formas.caixa(luz,.085,.055,.038,0,.78,.114);formas.finalizar();
-    const lampada=new THREE.PointLight(0x8fdcc5,3.3,2.25,1.75);lampada.position.set(-.48,1.32,.39);
     const socorro=placaSocorro.clone();socorro.position.y=1.55;
-    figura.add(lampada,socorro);
+    figura.add(socorro);
     return {figura,socorro};
   });
+  // Os abrigos não se sobrepõem. Um só foco móvel ilumina o resgate próximo.
+  const luzDoResgate=new THREE.PointLight(0x8fdcc5,0,2.25,1.75);
+  cena.add(luzDoResgate);
   const som=somDaIlhaPizza({localizar:localizarSom,visor});
   const perseguidor=instalarPerseguidorPizza(cena,modeloOriginal,visor,ilha.bloqueia,som,{sorte});
   const ambiente=new THREE.HemisphereLight(0x849cc1,0x352a33,.90);
@@ -9263,10 +9877,13 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   camera.aspect=4/3;camera.updateProjectionMatrix();
   function virarCamera(){
     if(!jogando)return;
-    frontal=!frontal;
+    const eraDeFrente=frontal;
+    frontal=!frontal&&!primeiraPessoa;
+    primeiraPessoa=eraDeFrente;
+    jogador.visible=sombraJogador.visible=!primeiraPessoa;
     alcance=1;
-    visor.dataset.vista=frontal?'rosto':'costas';
-    vista.textContent=frontal?'Voltar às costas':'Ver de frente';
+    visor.dataset.vista=primeiraPessoa?'primeira':frontal?'rosto':'costas';
+    vista.textContent=primeiraPessoa?'Ver costas':frontal?'1ª pessoa':'Ver de frente';
     acendeuCamera=performance.now()+280;som.comando('camera');
     tela.focus();
   }
@@ -9329,7 +9946,12 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     const pertoDaParede=THREE.MathUtils.clamp((.76-alcance)/.53,0,1);
     const altura=frontal?1.03:1.11+alcance*(1.03+elevacao);
     camera.position.set(x+offsetX*alcance,altura-abaixar+pertoDaParede*1.18,z+offsetZ*alcance);
-    if(frontal)camera.lookAt(x,.84-abaixar,z);
+    if(primeiraPessoa){
+      const balanco=redutor.matches?0:Math.sin(passadaDaCamera)*.024;
+      const olhos=1.10-abaixar*1.26+balanco;
+      camera.position.set(x,olhos,z);
+      camera.lookAt(x+fx*4,olhos-.21-elevacao*3.4,z+fz*4);
+    }else if(frontal)camera.lookAt(x,.84-abaixar,z);
     else {
       // Recentrar também a mira mantém a fatia acima da legenda do tubo.
       const recuo=1-Math.pow(THREE.MathUtils.clamp((alcance-.23)/.77,0,1),1.5);
@@ -9337,9 +9959,12 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
       camera.lookAt(x+fx*mirar+lateralX*lado,1.01-recuo*.37-elevacao*.20-abaixar,z+fz*mirar+lateralZ*lado);
     }
     lume.position.set(x+(frontal?frenteX: -fx)*.72,1.70,z+(frontal?frenteZ: -fz)*.72);
+    lume.intensity=primeiraPessoa?.34:.85;
     sombraJogador.position.set(x,.012,z);
-    lanterna.position.set(x+lateralX*.39,1.24,z+lateralZ*.39);
-    lanterna.target.position.set(x+fx*6.15+lateralX*.25,.54-elevacao*.7,z+fz*6.15+lateralZ*.25);
+    const mao=primeiraPessoa?.215:.39;
+    const pulso=primeiraPessoa&&!redutor.matches?Math.sin(passadaDaCamera*.5)*.067:0;
+    lanterna.position.set(x+lateralX*mao,1.24-abaixar,z+lateralZ*mao);
+    lanterna.target.position.set(x+fx*6.15+lateralX*(.25+pulso),primeiraPessoa?.81-abaixar-elevacao*4.25:.54-elevacao*.7,z+fz*6.15+lateralZ*(.25+pulso));
   }
   const compartilha = new Set();
   modeloOriginal.traverse(obj=>{
@@ -9397,6 +10022,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     if(!bloqueia(pos.x,pos.z+dz))pos.z+=dz;
     const deltaX=pos.x-antesX,deltaZ=pos.z-antesZ;
     const distanciaReal=Math.hypot(deltaX,deltaZ);
+    passadaDaCamera+=distanciaReal*6.5;
     const andou=distanciaReal>.0001;
     if(correndo&&andou)folego=Math.max(0,folego-dt*.174);
     else folego=Math.min(1,folego+dt*(andou?.16:.30));
@@ -9423,9 +10049,16 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     visor.dataset.agachado=agachado?'sim':'não';
     visor.dataset.movimentoPizza=distanciaReal>.0001?(agachado?'furtivo':correndo?'corrida':'passo'):'parada';
     enquadrar(dt);
+    let maisProximo=8;
+    luzDoResgate.intensity=0;
     criancas.forEach(({figura,socorro},i)=>{
       if(!figura.visible)return;
       const distancia=Math.hypot(pos.x-figura.position.x,pos.z-figura.position.z);
+      if(distancia<maisProximo){
+        maisProximo=distancia;
+        luzDoResgate.position.set(figura.position.x-.48,1.32,figura.position.z+.39);
+        luzDoResgate.intensity=3.3*Math.min(1,(8-distancia)*.42);
+      }
       const livre=distancia<3.85&&ilha.linhaLivre(pos,figura.position);
       socorro.visible=livre;
       if(socorro.visible)socorro.rotation.y=Math.atan2(camera.position.x-figura.position.x,camera.position.z-figura.position.z);
@@ -9454,13 +10087,23 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
       camera,lanterna:luzLigada,correndo,movendo:andou,agachado,abafado:agachado&&cobertura
     });
     const escondido=agachado&&cobertura&&!ameaca.visivel;
+    // A antena satura ao manter o vulto em quadro. Quebrar a linha de visão
+    // devolve o sinal. Apagar a lanterna também reduz a interferência.
+    const campo=ameaca.interferencia||0;
+    const exposto=campo>.18&&luzLigada;
+    perda=THREE.MathUtils.clamp(perda+dt*(exposto?campo*(1.09+contagem*.055):-1.31),0,1);
+    if(perda>.76)semSinal=true;
+    if(perda<.24)semSinal=false;
+    const ruido=Math.min(1,perda*.75+campo*.46);
+    visor.dataset.sinal=semSinal?'bloqueado':ruido>.12?'chiado':'limpo';
+    som.frequencia(agora,contagem,ruido,ameaca.atencao||0,ameaca.estado==='silêncio');
     visor.dataset.coberturaPizza=escondido?'abrigado':cobertura?'perto':'longe';
     if(pedidoDeEscuta){
       inicioDaSintonia=agora;
       avisarParadaAte=0;
       pedidoDeEscuta=false;
     }
-    const cortado=ameaca.estado==='silêncio';
+    const cortado=ameaca.estado==='silêncio'||semSinal;
     if(cortado||contagem===resgates.length){
       inicioDaSintonia=-Infinity;
       sinalAte=0;
@@ -9481,7 +10124,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     lua.intensity=cortado?.46:.91;
     const saidaAberta=contagem===resgates.length;
     const distanciaBarco=Math.hypot(SAIDA_PIZZA.x-pos.x,SAIDA_PIZZA.z-pos.z);
-    const aviso=cortado?' O rádio ficou mudo.':ameaca.estado==='vulto'?' Um vulto apareceu.':
+    const aviso=semSinal?' Desvie o olhar.':cortado?' O rádio ficou mudo.':perda>.41&&exposto?' O sinal está falhando.':ameaca.estado==='vulto'?' Um vulto apareceu.':
       ameaca.ouviu&&correndo?' Ele ouviu sua corrida.':
       ameaca.enxergou&&luzLigada?' Ele viu a lanterna.':
       ameaca.procura?' Ele está procurando.':ameaca.dist<4.5?' Ele está perto.':'';
@@ -9529,19 +10172,22 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     const tensao=Math.round((ameaca.atencao||0)*10)/10;
     visor.dataset.folego=String(tetoFolego);
     desenhar(cena,camera,mensagem,indicador,{
-      voz:agora-inicio<3800,luz:luzLigada,folego:tetoFolego,tensao,procurando:ameaca.procura
+      voz:agora-inicio<3800,luz:luzLigada,folego:tetoFolego,tensao,procurando:ameaca.procura,
+      ruido:Math.round(ruido*10)/10,quadroRuido:ruido>.12&&!redutor.matches?Math.floor(agora/104):0
     });
     visor.dataset.posicao=[pos.x,pos.z].map(n=>n.toFixed(2)).join(',');
     if(saidaAberta&&distanciaBarco<SAIDA_PIZZA.raio){finalizar('resgate');return;}
     if(ameaca.capturou){finalizar('capturado');return;}
     quadro=requestAnimationFrame(quadroDoJogo);
   }
-  return {iniciar(){
+  return {iniciar(pelosOlhos=false){
     for(const campo of ['resultado','ultimo','perseguidor','passada','apoio','distanciaAparicao','saida','direcaoSaida'])delete visor.dataset[campo];
     if(rumo)rumo.hidden=true;
     alerta.hidden=true;
     visor.dataset.aparicao='ausente';
-    visor.dataset.vista='costas';vista.textContent='Ver de frente';
+    primeiraPessoa=pelosOlhos;
+    jogador.visible=sombraJogador.visible=!primeiraPessoa;
+    visor.dataset.vista=primeiraPessoa?'primeira':'costas';vista.textContent=primeiraPessoa?'Ver costas':'Ver de frente';
     visor.dataset.lanterna='ligada';teclaLuz.setAttribute('aria-pressed','true');
     visor.dataset.ilhaPizza=JSON.stringify({
       raio:ilha.raioCaminhavel,semente,
@@ -9606,12 +10252,12 @@ const explodir = qs('#explodir');
 const detalheImperial = qs('#detalhe-imperial');
 const retratosEmDetalhe=new Map([
   ['trono',[{ponto:[-.024,1.84,.245],raio:1.19},{ponto:[-.026,1.19,.413],raio:1.36}]],
-  ['galo-cego',[{ponto:[-.045,5.11,.14],raio:2.55}]],
-  ['galo-de-maringa',[{ponto:[0,5.43,1.35],raio:2.95}]],
+  ['galo-cego',[{ponto:[-.045,5.01,.14],raio:2.78}]],
+  ['galo-de-maringa',[{ponto:[0,5.31,1.35],raio:3.23}]],
   ['moicano',[{ponto:[0,1.89,.12],raio:1.63}]],
   ['elon-mosca',[{ponto:[0,13.25,4.7],raio:7.1}]],
-  ['dario-amodei',[{ponto:[0,11.68,.60],raio:3.7}]],
-  ['sam-altman',[{ponto:[0,11.45,.64],raio:4.2}]]
+  ['dario-amodei',[{ponto:[0,11.21,.60],raio:4.41}]],
+  ['sam-altman',[{ponto:[0,11.09,.64],raio:4.63}]]
 ]);
 const escalaDoClose = 1.55;
 const voltar = qs('#voltar');
@@ -9877,12 +10523,13 @@ async function abrirSala() {
   cena.fog = new THREE.Fog(0x655141, 22, 78);
   const camera = new THREE.PerspectiveCamera(61, 1, .064, 110);
   camera.rotation.order = 'YXZ';
-  const idPrioritario = entradaFliperama ? 'cera-epstein' : entradaPrioritaria ? 'trono' : null;
+  const testeQuerubim=location.hash==='#querubim';
+  const idPrioritario = entradaFliperama ? 'cera-epstein' : testeQuerubim?'moicano':entradaPrioritaria ? 'trono' : null;
   const malhaInicial = idPrioritario && qs('#glb-'+idPrioritario);
   const cargaInicial = malhaInicial && dadosDaMalha(malhaInicial).then(dados => ({dados}), erro => ({erro}));
   const fontesPedra = JSON.parse(qs('#materiais-pbr').textContent);
   const previas = JSON.parse(qs('#materiais-trono').textContent);
-  const salaInicial = entradaFliperama ? 'ilha' : entradaPrioritaria ? 'trono' : null;
+  const salaInicial = entradaFliperama ? 'ilha' : testeQuerubim?'galeria':entradaPrioritaria ? 'trono' : null;
   const usaTexturasLeves = Boolean(salaInicial) && Object.keys(previas.mapas).length > 0;
   const [mapas, reflexos] = await Promise.all([
     carregarPedras(usaTexturasLeves ? previas.mapas : fontesPedra),
@@ -9946,6 +10593,7 @@ async function abrirSala() {
   const arquivo=qs('#arquivo-epstein'),fliperama=qs('#fliperama-pizza'),tocaDiscos=qs('#toca-discos');
   const acoesArquivo=qs('#acoes-arquivo');
   const startPizza=qs('#pizza-iniciar'),sairPizza=qs('#pizza-sair'),vistaPizza=qs('#pizza-vista');
+  const olhosPizza=qs('#pizza-olhos');
   const luzPizza=qs('#pizza-luz');
   const estadoPizza=qs('#pizza-estado'),toquePizza=qs('#pizza-toque'),dadosPizza=qs('#visor-pizza');
   let sessaoPizza=null,partidaPizza, falhaNoModeloPizza=false;
@@ -9955,6 +10603,8 @@ async function abrirSala() {
   const coordenadas = new THREE.Vector2();
   const alvos = [];
   const estandes = [];
+  const acabamento=oficinaDeSuperficies(visor);
+  let malhaCompartilhada;
   const confete = prepararConfete(cena);
   const teclas = new Set();
   const dedos = new Map();
@@ -9988,6 +10638,21 @@ async function abrirSala() {
   };
   document.addEventListener('pointerdown',prepararSom,{once:true});
   document.addEventListener('keydown',prepararSom,{once:true});
+  const vigilia=instalarVigilia(cena,camera,visor,agendar,()=>{prepararSom();return audioAmbiente;},'midia/f444390ca94424a342a5cc76.mp3');
+  function testarVigilia(){
+    if(sessaoPizza||tubos.ativo()||perdeuContexto||xr?.ativo())return;
+    if(ajuda.open)ajuda.close();
+    if(orbita||catalogada)sairDaObra();
+    inicioVisita();teclas.clear();dedos.clear();
+    vigilia.provocar();tela.focus({preventScroll:true});
+  }
+  qs('#provar-vigilia').addEventListener('click',testarVigilia);
+  const invocar=document.createElement('button');
+  if(testeQuerubim){
+    invocar.type='button';invocar.id='invocar-querubim';invocar.textContent='Invocar o querubim';
+    invocar.addEventListener('click',testarVigilia);
+    visor.append(invocar);
+  }
 
   function interaçãoDeMorgan(ação,peça,posição,ouvidos) {
     if(ação==='botao'){
@@ -10052,7 +10717,7 @@ async function abrirSala() {
       const azimute=peca.obra.id==='imperial'?THREE.MathUtils.clamp(angulo,.22,1.08):angulo;
       const horizontal=Math.cos(altura)*raio;
       camera.position.set(detalhe.x+Math.sin(azimute)*horizontal,detalhe.y+Math.sin(altura)*raio,detalhe.z+Math.cos(azimute)*horizontal);
-      const folgaDaFicha = camera.aspect < .8 ? raio * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * .20 : 0;
+      const folgaDaFicha = camera.aspect < 1.22 ? raio * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * (camera.aspect<.8?.15:.105) : 0;
       camera.lookAt(detalhe.x,detalhe.y-folgaDaFicha,detalhe.z);
       agendar();
       return;
@@ -10236,11 +10901,21 @@ async function abrirSala() {
     const remotosMovendo = grupo?.atualizar(agora);
     const espaco = espacoEmVista();
     if (destinoAPe) atualizarPercurso(espaco);
+    const gabineteEmFoco=sessaoPizza&&sessaoPizza.modo!=='aproximando';
+    let exibidas=0;
+    for(const p of estandes){
+      const longe=p.obra.sala!==espaco?.id;
+      const dx=p.x-camera.position.x,dz=p.z-camera.position.z;
+      const limite=(dispositivoToque.matches?16:26)+Math.min(10,p.altura*.6);
+      p.grupo.visible=!gabineteEmFoco&&(!longe||orbita?.peca===p||dx*dx+dz*dz<limite*limite);
+      if(p.grupo.visible)exibidas++;
+    }
+    if(visor.dataset.exibidas!==String(exibidas))visor.dataset.exibidas=String(exibidas);
     iluminar(espaco?.id);
     const gravando = fitaPerdida.sincronizar(espaco?.id,agora,viagem.ativa);
     const emCena=mistério.atualizar(agora,espaco?.id,camera.position,viagem.ativa&&!orbita&&!sessaoPizza&&!tubos.ativo());
     const ligadas=tubos.atualizar(espaco?.id,viagem.ativa&&!orbita&&!sessaoPizza&&!emMenu());
-    bordões.atualizar(espaco?.id,tubos.ativo()||Boolean(sessaoPizza));
+    bordões.atualizar(espaco?.id,tubos.ativo()||Boolean(sessaoPizza),Boolean(orbita));
     const galoEmCena=galo.atualizar(agora,espaco?.id,camera.position,viagem.ativa&&!orbita&&!sessaoPizza&&!emMenu()&&!tubos.ativo(),Boolean(orbita?.detalhe));
     qs('#salvar-fotograma').hidden=!viagem.ativa;
     const vhs = animarFitas(agora,espaco?.id,camera.position);
@@ -10252,6 +10927,8 @@ async function abrirSala() {
     const ocorrencia = ocorrencias.atualizar(espaco?.id,agora,viagem.ativa&&!orbita&&!emMenu(),redutor.matches);
     const monumento = animarMonumentos(agora,espaco?.id,camera.position,ocorrencias.tempo(espaco?.id));
     const andaSozinho = animarVisitante(agora,camera.position);
+    const presenca=vigilia.atualizar(agora,movimentoPermitido&&!orbita&&!catalogada&&!perdeuContexto);
+    if(testeQuerubim)invocar.hidden=presenca||emMenu()||!!orbita;
     visor.dataset.sala = espaco?.id || "";
     renderer.render(cena, camera);
     visor.dataset.camera = orbita ? 'orbita' : 'sala';
@@ -10260,7 +10937,7 @@ async function abrirSala() {
     visor.dataset.orientacao = [camera.rotation.y,camera.rotation.x].map(n => n.toFixed(3)).join(',');
     visor.dataset.zoom = String(camera.zoom);
     if (orbita) visor.dataset.angulo = String(Math.round(THREE.MathUtils.radToDeg(orbita.angulo)));
-    if ((mudou || janelaDeExplosao || remotosMovendo || emCena || ligadas || galoEmCena)&&!document.hidden) agendar();
+    if ((presenca || mudou || janelaDeExplosao || remotosMovendo || emCena || ligadas || galoEmCena)&&!document.hidden) agendar();
     else if ((monumento || andaSozinho || vhs || demoPizza || show || showRlk || ocorrencia || gravando || espaco?.id==='corredor') && !document.hidden && !emMenu() && !despertarMonumento) {
       despertarMonumento = setTimeout(() => {
         despertarMonumento = undefined;
@@ -10481,6 +11158,7 @@ async function abrirSala() {
   const direcaoPizza=camera.clone();
   function modoDoGabinete(modo){
     sessaoPizza.modo=modo;
+    olhosPizza.hidden=modo!=='resultado'&&modo!=='pronto';
     visor.dataset.modoPizza=modo;
   }
   function abrirPizza(){
@@ -10520,10 +11198,11 @@ async function abrirSala() {
   function atualizarBotaoDePartida(){
     if(sessaoPizza?.modo!=='pronto')return;
     startPizza.disabled=!estandes.some(item=>item.obra.id==='cera-epstein' && item.modelo);
+    olhosPizza.hidden=startPizza.disabled;
     if(!startPizza.disabled)startPizza.innerHTML='Começar <kbd>Enter</kbd>';
     else startPizza.textContent=falhaNoModeloPizza?'Jogo indisponível nesta visita':'Carregando jogo…';
   }
-  function iniciarPartidaPizza(){
+  function iniciarPartidaPizza(pelosOlhos=false){
     if(!sessaoPizza||!['pronto','resultado'].includes(sessaoPizza.modo))return;
     const modelo=estandes.find(item=>item.obra.id==='cera-epstein')?.modelo;
     if(!modelo){atualizarBotaoDePartida();return;}
@@ -10548,7 +11227,7 @@ async function abrirSala() {
       gabinetePizza.iniciar();
       modoDoGabinete('jogando');
       startPizza.hidden=true;vistaPizza.hidden=toquePizza.hidden=luzPizza.hidden=false;
-      partidaPizza.iniciar();
+      partidaPizza.iniciar(pelosOlhos===true);
     }catch(erro){
       partidaPizza?.encerrar();partidaPizza=undefined;
       gabinetePizza.encerrar();gabinetePizza.preparar();
@@ -10570,7 +11249,15 @@ async function abrirSala() {
     perto=undefined;tela.focus({preventScroll:true});agendar();
   }
   startPizza.addEventListener('click',iniciarPartidaPizza);
+  olhosPizza.addEventListener('click',()=>iniciarPartidaPizza(true));
   sairPizza.addEventListener('click',sairDoGabinete);
+  sairPizza.addEventListener('pointerup',evento=>{
+    if(evento.pointerType!=='touch')return;
+    const r=sairPizza.getBoundingClientRect();
+    if(evento.clientX>=r.left&&evento.clientX<=r.right&&evento.clientY>=r.top&&evento.clientY<=r.bottom){
+      evento.preventDefault();sairDoGabinete();
+    }
+  });
   for(const atalho of qs('#roteiro-galerias').querySelectorAll('[data-galeria]')){
     const id = atalho.dataset.galeria;
     const local = roteiro[id];
@@ -10643,7 +11330,9 @@ async function abrirSala() {
     camera.aspect = visor.clientWidth / Math.max(1, visor.clientHeight);
     camera.fov = camera.aspect < .8 ? 74 : 59;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, dispositivoToque.matches ? 1.52 : 1.38));
+    const pixels=Math.max(1,visor.clientWidth*visor.clientHeight);
+    const alvo=dispositivoToque.matches?740000:2304000;
+    renderer.setPixelRatio(Math.min(devicePixelRatio,dispositivoToque.matches?1.5:1.38,Math.max(.8,Math.sqrt(alvo/pixels))));
     renderer.setSize(visor.clientWidth, visor.clientHeight, false);
     tubos.redimensionar();
     enquadrarFicha();
@@ -10893,6 +11582,7 @@ async function abrirSala() {
       return;
     }
     if (!viagem.ativa || emMenu() || perdeuContexto || xr?.ativo() || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    if(evento.code==='KeyK'&&!evento.repeat){evento.preventDefault();testarVigilia();return;}
     if (evento.code === 'Escape' && (orbita || catalogada)) {evento.preventDefault(); sairDaObra(); return;}
     if (evento.code==='KeyE'&&!evento.repeat&&baile.alternar()){evento.preventDefault();return;}
     if (evento.code==='KeyE'&&!orbita&&!evento.repeat&&tubos.interagir()){evento.preventDefault();return;}
@@ -10972,6 +11662,8 @@ async function abrirSala() {
       grupo?.atualizar(agora);
       const matriz = renderer.xr.getCamera().matrixWorld.elements;
       const sala=salaNoPonto(matriz[12],matriz[14])?.id;
+      for(const p of estandes)p.grupo.visible=true;
+      bordões.atualizar(sala,false,false);
       gabinetePizza.atualizar(sala,{x:matriz[12],z:matriz[14]},!document.hidden&&!redutor.matches,agora);
       fitaPerdida.sincronizar(sala,agora,false);
       mistério.atualizar(agora,sala,{x:matriz[12],z:matriz[14]},false);
@@ -11035,6 +11727,10 @@ async function abrirSala() {
     };
   }
   const trono = acervo.find(obra => obra.id === 'trono');
+  if(testeQuerubim){
+    abrirGaleria('zenital');
+    camera.lookAt(0,1.92,-8);agendar();
+  }
   if (entradaFliperama) {
     abrirGaleria('gabinete');
     abrirPizza();
@@ -11058,6 +11754,14 @@ async function abrirSala() {
       const modelo = esculpir ? await esculpir(obra.id)
         : (await loader.parseAsync(prioritario?.dados ?? await dadosDaMalha(incorporado), '')).scene;
       if(esculpir)talharBarões(modelo);
+      if(obra.id==='cera-morgan'){
+        const partes=incorporado?.dataset.partes;
+        if(partes&&partes===qs('#visitante-glb')?.dataset.partes){
+          malhaCompartilhada=duplicarEstruturaDoAcervo(modelo);
+        }
+        colarinhoDoRetrato(modelo);
+      }
+      acabamento(modelo,obra.id);
       let estande, medida;
       if (esculpir) {
         medida = new THREE.Box3().setFromObject(modelo).getSize(new THREE.Vector3());
@@ -11132,7 +11836,7 @@ async function abrirSala() {
       obra.botao.disabled = false;
       obra.status.textContent = 'Consultar ficha';
     }
-    if (entradaFliperama && obra.id === idPrioritario) {
+    if ((entradaFliperama||testeQuerubim) && obra.id === idPrioritario) {
       // A primeira interação no gabinete precede as salas fora do enquadramento.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       texturasDoMuseu = restaurarTexturas().catch(() => anunciar('Visita com texturas leves.'));
@@ -11147,7 +11851,8 @@ async function abrirSala() {
   bordões.instalar(estandes);
   try {
     const malha=qs('#visitante-glb');
-    visitante=await montarVisitante(cena,loader,await dadosDaMalha(malha),encostarEmPeca,estandes,interaçãoDeMorgan);
+    visitante=await montarVisitante(cena,loader,malhaCompartilhada||await dadosDaMalha(malha),encostarEmPeca,estandes,interaçãoDeMorgan,acabamento);
+    visor.dataset.guiaCompartilhado=malhaCompartilhada?'sim':'não';
     malha.remove();
     botaoMorgan.hidden=false;
     botaoMorgan.title='Chamar Morgan Freeman como guia';
