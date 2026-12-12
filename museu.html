@@ -175,21 +175,39 @@ dialog h3{font:400 20px/1.2 Georgia,serif;color:var(--dourado);margin:20px 0 6px
 #pizza-rumo{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 #pizza-alerta{display:none}
 @media (pointer:coarse){
-  #pizza-toque:not([hidden]){position:absolute;inset:auto 10px calc(max(10px,env(safe-area-inset-bottom)) + 52px);display:flex;align-items:end;justify-content:space-between;gap:8px}
+  #pizza-toque:not([hidden]){position:absolute;inset:auto max(10px,env(safe-area-inset-right)) calc(max(10px,env(safe-area-inset-bottom)) + 55px) max(10px,env(safe-area-inset-left));display:flex;align-items:end;justify-content:space-between;gap:8px}
   .pizza-setas,.pizza-acoes{display:grid;gap:4px}
   .pizza-setas{grid-template-columns:repeat(3,clamp(44px,13vw,50px))}
   .pizza-setas [data-pizza=KeyW]{grid-column:2}
   .pizza-setas [data-pizza=KeyA]{grid-column:1}
-  .pizza-setas button{font-size:19px}
+  #pizza-toque .pizza-setas button{font:bold 22px/1 system-ui,sans-serif;padding:4px;color:#e6fff5}
   .pizza-acoes{grid-template-columns:repeat(2,auto)}
   .pizza-acoes [data-pizza=KeyQ]{grid-column:1/-1}
-  #pizza-toque button,#pizza-rodape button{min-height:46px}
+  #pizza-toque button,#pizza-rodape button{min-height:46px;user-select:none;-webkit-touch-callout:none;box-shadow:inset 0 -3px #0005,0 2px 3px #0005;border-radius:6px}
+  #pizza-toque button{background:#102228f7;border-color:#70968f;font-weight:bold}
+  #pizza-toque [data-pizza=KeyQ]{color:#ffe4a1;border-color:#dcaa69;background:#342b21f5}
+  #pizza-toque button.pressionado,#pizza-toque .pizza-setas button.pressionado{color:#0d2424;background:#99ecd1;box-shadow:inset 0 2px 3px #09201a70}
+  #pizza-luz[aria-pressed=true]{border-color:#ebcd8c;color:#ffe4a1}
+  #pizza-rodape{justify-content:space-between;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
   #pizza-teclas,#pizza-rodape kbd{display:none}
   #pizza-rumo:not([hidden]),#pizza-alerta:not([hidden]){width:max-content;height:auto;clip-path:none;bottom:calc(100% + 111px);left:0;padding:6px 9px;background:#0a1b20ef;color:#ffd584;border:1px solid #7f9d9099;font:bold 14px Consolas,monospace}
   #pizza-alerta:not([hidden]){display:block;position:absolute;right:0;left:auto;margin:0;background:#32191af3;color:#ffd4b8;border-color:#975d51}
 }
-@media (pointer:coarse) and (max-width:374px){
-  #pizza-rodape:has(#pizza-rumo:not([hidden])) #pizza-alerta:not([hidden]){bottom:calc(100% + 143px)}
+@media (pointer:coarse) and (max-width:410px){
+  #pizza-rodape:has(#pizza-rumo:not([hidden])) #pizza-alerta:not([hidden]){bottom:calc(100% + 145px)}
+}
+@media (pointer:coarse) and (orientation:landscape){
+  #pizza-toque:not([hidden]){bottom:max(9px,env(safe-area-inset-bottom))}
+  #pizza-rodape{bottom:auto;top:max(8px,env(safe-area-inset-top));align-items:start}
+  #pizza-vista{margin-right:auto}
+  #pizza-rumo:not([hidden]),#pizza-alerta:not([hidden]){bottom:auto;top:calc(100% + 6px);font-size:12px;padding:5px 6px}
+  #pizza-rodape button{min-height:42px;padding:6px 8px}
+  #pizza-rodape:has(#pizza-iniciar:not([hidden])){top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-width:690px){
+  #pizza-rodape #pizza-vista{position:absolute;left:0;top:48px}
+  #pizza-rumo:not([hidden]){top:96px}
+  #pizza-alerta:not([hidden]){max-width:24vw;white-space:normal}
 }
 @media (max-width:495px){#pizza-teclas{display:none}}
 
@@ -7558,8 +7576,8 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
   disco(borracha,.112,.037,.112,-.236,1.141,.452);
   const manche=new THREE.Group();manche.position.set(-.236,1.145,.452);gabinete.add(manche);
   const formasManche=colecionarFormas(manche);
-  formasManche.caixa(metal,.031,.17,.031,0,.078,0);
-  formasManche.conta(vinho,.110,.107,.110,0,.181,0);
+  formasManche.caixa(metal,.031,.115,.031,0,.054,0);
+  formasManche.conta(vinho,.103,.101,.103,0,.131,0);
   formasManche.finalizar();
   const teclas=[
     {id:'corrida',x:.103,z:.454,cor:0xffa233,legenda:'CORRER'},
@@ -7727,10 +7745,18 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
       textoHud.fillStyle=folego>.25?'#7da785':'#e3a468';textoHud.fillRect(506,44,111*folego,9);
       textoHud.font='bold 23px Consolas, monospace';textoHud.fillStyle='#cbffdf';
       textoHud.fillRect(0,437,640,2);
-      textoHud.fillText(mensagem,14,459,612);
-      if(rumo){
-        textoHud.fillStyle='#0a1b20dd';textoHud.fillRect(12,12,220,37);
-        textoHud.fillStyle='#ffd584';textoHud.fillText(rumo,22,31,200);
+      // O manche físico passa em frente ao canto inferior esquerdo do tubo.
+      const contador=mensagem.match(/^(\d+\/8) · /);
+      if(contador){
+        textoHud.fillStyle='#0a1b20ed';textoHud.fillRect(12,12,114,50);
+        textoHud.fillStyle='#bff6e4';textoHud.font='bold 32px Consolas, monospace';
+        textoHud.fillText(contador[1],23,37,92);
+      }
+      textoHud.fillStyle='#cbffdf';textoHud.font='bold 24px Consolas, monospace';
+      textoHud.fillText(mensagem.slice(contador?.[0].length||0),171,459,454);
+      if(rumo&&!porToque.matches){
+        textoHud.fillStyle='#0a1b20dd';textoHud.fillRect(131,12,291,50);
+        textoHud.fillStyle='#ffd584';textoHud.fillText(rumo,142,37,267);
       }
       if(voz){
         textoHud.fillStyle='#08191ee8';textoHud.fillRect(104,73,432,45);
@@ -7803,11 +7829,13 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
     visor.dataset.fliperamaTela='capa';
   }
   function enquadramento(aspecto,fov){
-    const afastamento=Math.max(1.03,.46/(Math.tan(THREE.MathUtils.degToRad(fov*.5))*aspecto));
+    const paisagem=porToque.matches && aspecto>1.25;
+    const minimo=paisagem ? .94 : 1.03;
+    const afastamento=Math.max(minimo,.46/(Math.tan(THREE.MathUtils.degToRad(fov*.5))*aspecto));
     gabinete.updateWorldMatrix(true,false);
     return {
-      posicao:gabinete.localToWorld(new THREE.Vector3(.04,1.49,.359+afastamento)),
-      alvo:gabinete.localToWorld(new THREE.Vector3(0,1.415,.359))
+      posicao:gabinete.localToWorld(new THREE.Vector3(.015,1.62,.359+afastamento)),
+      alvo:gabinete.localToWorld(new THREE.Vector3(0,paisagem ? 1.48 : 1.415,.359))
     };
   }
   const distancia=posicao=>Math.hypot(posicao.x-gabinete.position.x,posicao.z-gabinete.position.z);
@@ -7840,6 +7868,92 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
   return {alvo,atualizar,preparar,iniciar,quadro,encerrar,enquadramento,controles,coordenadaSom,
     resultado(mensagem,resultado){desenharHud(mensagem,'',{},resultado);agendar();},
     aoAlcance:posicao=>distancia(posicao)<3.10};
+}
+
+// O rádio e o cais usam o mesmo mapa de colisões do jogador. Uma busca por
+// destino basta para recalcular a indicação quando a pizza sai do caminho.
+function orientacaoDaIlha(ilha) {
+  const centro = Math.ceil(ilha.raioCaminhavel * 2) + 1;
+  const lado = centro * 2 + 1;
+  const casas = lado * lado;
+  const fila = new Int32Array(casas);
+  const passos = new Int32Array(casas);
+  const livres = new Uint8Array(casas);
+  const vizinhos = [-lado, lado, -1, 1];
+  const indice = p => (Math.round(p.z*2)+centro)*lado + Math.round(p.x*2)+centro;
+  const ponto = i => ({x:(i%lado-centro)/2, z:(Math.floor(i/lado)-centro)/2});
+  let ultimoAlvo;
+  function preparar(alvo) {
+    if(ultimoAlvo===undefined){
+      for(let i=0;i<casas;i++){
+        const {x,z}=ponto(i);
+        livres[i]=Number(!ilha.bloqueia(x,z,.21));
+      }
+    }
+    ultimoAlvo=alvo;
+    passos.fill(-1);
+    fila[0]=indice(alvo);
+    passos[fila[0]]=0;
+    let fim=1;
+    for(let j=0;j<fim;j++){
+      const i=fila[j];
+      for(const delta of vizinhos){
+        const proximo=i+delta;
+        if(livres[proximo] && passos[proximo]===-1){
+          passos[proximo]=passos[i]+1;
+          fila[fim++]=proximo;
+        }
+      }
+    }
+  }
+  let anterior, origem, trecho;
+  return function orientar(pos,alvo,visada){
+    if(alvo!==ultimoAlvo || !origem || Math.hypot(origem.x-pos.x,origem.z-pos.z)>.21){
+      if(alvo!==ultimoAlvo){
+        preparar(alvo);
+        anterior=undefined;
+      }
+      origem={x:pos.x,z:pos.z};
+      trecho=alvo;
+      if(!ilha.linhaLivre(pos,alvo,.12)){
+        const base=indice(pos);
+        let custo=Infinity;
+        // Mira em até 3 m de caminho livre e dá folga ao contornar as quinas.
+        for(let dz=-6;dz<=6;dz++){
+          for(let dx=-6;dx<=6;dx++){
+            const i=base+dz*lado+dx;
+            if(!(passos[i]>=0))continue;
+            const p=ponto(i);
+            const d=Math.hypot(p.x-pos.x,p.z-pos.z);
+            if(d<.35 || d>3.1)continue;
+            const peso=passos[i]+d*.4;
+            if(peso>=custo||!ilha.linhaLivre(pos,p))continue;
+            const penalidade=ilha.linhaLivre(pos,p,.12)?0:2;
+            if(peso+penalidade<custo){
+              trecho=p;
+              custo=peso+penalidade;
+            }
+          }
+        }
+      }
+    }
+    const rumo=rumoDoBarcoPizza(trecho.x-pos.x,trecho.z-pos.z,visada,anterior);
+    // A seta arredonda para oito direções. Confira o passo real depois do
+    // arredondamento, inclusive se a câmera estiver virada contra a parede.
+    const setor=RUMOS_PIZZA.indexOf(rumo);
+    let melhor=-Infinity;
+    for(const desvio of [0,1,-1,2,-2,3,-3,4]){
+      const i=(setor+desvio+8)%8;
+      const angulo=i*Math.PI/4-visada;
+      const x=Math.sin(angulo), z=-Math.cos(angulo);
+      if(ilha.bloqueia(pos.x+x*.16,pos.z+z*.16)||
+         ilha.bloqueia(pos.x+x*.43,pos.z+z*.43))continue;
+      if(!desvio){anterior=rumo;return anterior;}
+      const nota=(trecho.x-pos.x)*x+(trecho.z-pos.z)*z;
+      if(nota>melhor){melhor=nota;anterior=RUMOS_PIZZA[i];}
+    }
+    return melhor===-Infinity?rumo:anterior;
+  };
 }
 
 function montarCenografiaPizza(cena, pontos, saida, ocupados) {
@@ -8124,17 +8238,37 @@ function montarCenografiaPizza(cena, pontos, saida, ocupados) {
   }
   formas.finalizar();
 
-  function bloqueia(x, z) {
-    return Math.hypot(x, z) > raioCaminhavel ||
-      arvores.some(([a, b]) => Math.hypot(a - x, b - z) < .40) ||
-      coberturas.some(([x1,x2,z1,z2])=>x>x1&&x<x2&&z>z1&&z<z2);
+  // Índice estático de 2 m por coluna. Evita percorrer a mata inteira
+  // em cada amostra de visibilidade do rádio e da câmera.
+  const indiceColuna=x=>Math.floor((x+raioIlha)/2);
+  const margemMaxima=.25;
+  function separar(lista,limites){
+    const colunas=Array.from({length:indiceColuna(raioIlha)+1},()=>[]);
+    for(const item of lista){
+      const [de,ate]=limites(item);
+      const fim=Math.min(colunas.length-1,indiceColuna(ate+margemMaxima));
+      for(let i=Math.max(0,indiceColuna(de-margemMaxima));i<=fim;i++)colunas[i].push(item);
+    }
+    return colunas;
   }
-  function linhaLivre(a,b){
+  const mata=separar(arvores,([x])=>[x-.40,x+.40]);
+  const paredes=separar(coberturas,([de,ate])=>[de,ate]);
+  function bloqueia(x, z, margem=0) {
+    if(x*x+z*z>(raioCaminhavel-margem)**2)return true;
+    const i=indiceColuna(x);
+    const troncos=margem<=margemMaxima?mata[i]:arvores;
+    const muros=margem<=margemMaxima?paredes[i]:coberturas;
+    const r2=(.40+margem)**2;
+    for(const p of troncos)if((p[0]-x)**2+(p[1]-z)**2<r2)return true;
+    for(const p of muros)if(x>p[0]-margem&&x<p[1]+margem&&z>p[2]-margem&&z<p[3]+margem)return true;
+    return false;
+  }
+  function linhaLivre(a,b,margem=0){
     const comprimento=Math.hypot(a.x-b.x,a.z-b.z);
     const passos=Math.max(1,Math.ceil(comprimento/.17));
     for(let i=1;i<passos;i++){
       const t=i/passos;
-      if(bloqueia(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;
+      if(bloqueia(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,margem))return false;
     }
     return true;
   }
@@ -8973,10 +9107,15 @@ const RUMOS_PIZZA = [
   ['O','←','à esquerda'], ['NO','↖','à frente, à esquerda']
 ];
 
-function rumoDoBarcoPizza(dx,dz,visada){
+function rumoDoBarcoPizza(dx,dz,visada,anterior){
   const direita=dx*Math.cos(visada)-dz*Math.sin(visada);
   const frente=-dx*Math.sin(visada)-dz*Math.cos(visada);
-  const setor=Math.round(Math.atan2(direita,frente)*4/Math.PI);
+  const direcao=Math.atan2(direita,frente)*4/Math.PI;
+  if(anterior){
+    const diferenca=Math.abs((direcao-RUMOS_PIZZA.indexOf(anterior)+12)%8-4);
+    if(diferenca<.66)return anterior;
+  }
+  const setor=Math.round(direcao);
   return RUMOS_PIZZA[(setor+8)%8];
 }
 
@@ -9004,6 +9143,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   const camera=new THREE.PerspectiveCamera(64,1,.045,100);
   camera.rotation.order='YXZ';cena.add(camera);
   const ilha=montarCenografiaPizza(cena,abrigos,SAIDA_PIZZA,escolhidos);
+  const orientar=orientacaoDaIlha(ilha);
   const pizza=montarPersonagemPizza(cena);
   const jogador=pizza.raiz;
   jogador.position.set(0,0,SAIDA_PIZZA.z-1.7);
@@ -9060,24 +9200,48 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   let folego=1,ofegante=false,metrosParaPasso=0;
   let agachado=false,silhueta=1;
   let inicioDaSintonia=-Infinity, sinalAte=0, criancaNoRadio, buzinaEm=0;
+  let avisarParadaAte=0;
   let pedidoDeEscuta=false;
   const botoes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight',
     'ControlLeft','ControlRight','KeyQ']);
   const direcoes = new Set(['KeyW','KeyA','KeyS','KeyD']);
   const pressionados = new Map();
   const passosPendentes = new Set();
-  for(const botao of qs('#pizza-toque').querySelectorAll('button')){
+  const comandos = qs('#pizza-toque');
+  const botoesToque = comandos.querySelectorAll('button');
+  function realcarToques(){
+    const ativos=new Set(Array.from(pressionados.values(), toque=>toque.tecla));
+    for(const botao of botoesToque)botao.classList.toggle('pressionado',ativos.has(botao.dataset.pizza));
+  }
+  for(const botao of botoesToque){
     const tecla=botao.dataset.pizza;
     botao.addEventListener('pointerdown',e=>{
       botao.setPointerCapture(e.pointerId);
       pressionados.set(e.pointerId,{tecla,processado:false});
+      realcarToques();
       if(tecla==='KeyQ')pedidoDeEscuta=true;
     },opts);
+    if(direcoes.has(tecla)){
+      botao.addEventListener('pointermove',e=>{
+        const toque=pressionados.get(e.pointerId);
+        if(!toque)return;
+        const alvo=document.elementFromPoint(e.clientX,e.clientY);
+        const proxima=alvo?.closest('.pizza-setas button')?.dataset.pizza;
+        // Mantém a direção nos pequenos intervalos entre setas. Fora do direcional, para.
+        if(alvo?.closest('.pizza-setas')&&!proxima)return;
+        if(toque.tecla===proxima)return;
+        toque.tecla=proxima;
+        toque.processado=false;
+        realcarToques();
+      },opts);
+    }
     for(const evento of ['pointerup','pointercancel','lostpointercapture']){
       botao.addEventListener(evento,e=>{
         const toque=pressionados.get(e.pointerId);
-        if(evento==='pointerup'&&toque&&!toque.processado&&direcoes.has(tecla))passosPendentes.add(tecla);
+        if(!toque)return;
+        if(evento==='pointerup'&&!toque.processado&&direcoes.has(toque.tecla))passosPendentes.add(toque.tecla);
         pressionados.delete(e.pointerId);
+        realcarToques();
       },opts);
     }
   }
@@ -9111,6 +9275,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   document.addEventListener('keyup',e=>teclas.delete(e.code),opts);
   function soltarControles(){
     teclas.clear();pressionados.clear();passosPendentes.clear();ponteiroCamera=undefined;
+    realcarToques();
     pedidoDeEscuta=false;inicioDaSintonia=-Infinity;
   }
   window.addEventListener('blur',soltarControles,opts);
@@ -9145,9 +9310,15 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     }
     alcance=livre<alcance?livre:THREE.MathUtils.lerp(alcance,livre,1-Math.exp(-dt*7.5));
     const abaixar=(1-silhueta)*.81;
-    camera.position.set(x+offsetX*alcance,(frontal?1.03:1.11+alcance*(1.03+elevacao))-abaixar,z+offsetZ*alcance);
+    // Com a câmera espremida entre a parede e a pizza, olhe por cima da fatia.
+    const pertoDaParede=THREE.MathUtils.clamp((.76-alcance)/.53,0,1);
+    const altura=frontal?1.03:1.11+alcance*(1.03+elevacao);
+    camera.position.set(x+offsetX*alcance,altura-abaixar+pertoDaParede*1.18,z+offsetZ*alcance);
     if(frontal)camera.lookAt(x,.84-abaixar,z);
-    else camera.lookAt(x+fx*1.56+lateralX*.52,1.01-elevacao*.20-abaixar,z+fz*1.56+lateralZ*.52);
+    else {
+      const mirar=1.56-pertoDaParede*.76;
+      camera.lookAt(x+fx*mirar+lateralX*.52,1.01-elevacao*.20-abaixar,z+fz*mirar+lateralZ*.52);
+    }
     lume.position.set(x+(frontal?frenteX: -fx)*.72,1.70,z+(frontal?frenteZ: -fz)*.72);
     sombraJogador.position.set(x,.012,z);
     lanterna.position.set(x+lateralX*.39,1.24,z+lateralZ*.39);
@@ -9160,6 +9331,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
   });
   function encerrar(){
     jogando=false;cancelAnimationFrame(quadro);controle.abort();
+    soltarControles();
     som.encerrar();perseguidor.encerrar();
     const recursos=new Set();
     cena.traverse(o=>{
@@ -9268,18 +9440,26 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     visor.dataset.coberturaPizza=escondido?'abrigado':cobertura?'perto':'longe';
     if(pedidoDeEscuta){
       inicioDaSintonia=agora;
+      avisarParadaAte=0;
       pedidoDeEscuta=false;
     }
-    const tentandoSintonizar=Number.isFinite(inicioDaSintonia)&&contagem<resgates.length;
-    if(tentandoSintonizar&&(lr||fb))inicioDaSintonia=-Infinity;
-    else if(tentandoSintonizar&&agora-inicioDaSintonia>=520){
+    const cortado=ameaca.estado==='silêncio';
+    if(cortado||contagem===resgates.length){
+      inicioDaSintonia=-Infinity;
+      sinalAte=0;
+      avisarParadaAte=0;
+    }
+    if(Number.isFinite(inicioDaSintonia)&&(lr||fb)){
+      inicioDaSintonia=-Infinity;
+      avisarParadaAte=agora+1250;
+    }
+    if(Number.isFinite(inicioDaSintonia)&&agora-inicioDaSintonia>=520){
       criancaNoRadio=criancas.filter(({figura})=>figura.visible)
         .reduce((a,b)=>!a||pos.distanceToSquared(b.figura.position)<pos.distanceToSquared(a.figura.position)?b:a,null);
       sinalAte=agora+6500;
       inicioDaSintonia=-Infinity;
       if(criancaNoRadio)som.socorro(criancaNoRadio.figura.position,pos,visada);
     }
-    const cortado=ameaca.estado==='silêncio';
     lanterna.intensity=luzLigada?(cortado?24:74):0;
     lua.intensity=cortado?.46:.91;
     const saidaAberta=contagem===resgates.length;
@@ -9290,25 +9470,26 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
       ameaca.procura?' Ele está procurando.':ameaca.dist<4.5?' Ele está perto.':'';
     if(alerta.textContent!==aviso.trim())alerta.textContent=aviso.trim();
     alerta.hidden=!aviso;
-    let mensagem=contagem+'/8 · '+(resgateRecente?visor.dataset.ultimo+' a salvo.':
-      escondido?'Em cobertura.':dicaDeEscuta)+aviso;
-    let indicador='', descricao='', setor='';
-    if(tentandoSintonizar){
-      indicador=lr||fb?'Pare para sintonizar':'Sintonizando…';
-    }
-    if(criancaNoRadio?.figura.visible&&agora<sinalAte){
+    let instrucao=dicaDeEscuta;
+    if(escondido)instrucao='Em cobertura.';
+    if(aviso)instrucao=aviso.trim();
+    if(resgateRecente)instrucao='Resgate em '+visor.dataset.ultimo;
+    let indicador='', descricao='';
+    if(agora<avisarParadaAte){
+      indicador='Pare para escutar';
+    }else if(Number.isFinite(inicioDaSintonia)){
+      indicador='Sintonizando…';
+    }else if(criancaNoRadio?.figura.visible&&agora<sinalAte){
       const ponto=criancaNoRadio.figura.position;
-      const [rumoDoSinal,seta,direcao]=rumoDoBarcoPizza(ponto.x-pos.x,ponto.z-pos.z,visada);
-      const perto=Math.hypot(ponto.x-pos.x,ponto.z-pos.z)<9;
-      setor=rumoDoSinal;
-      indicador=seta+' Socorro '+(perto?'próximo':'distante');
+      const [,seta,direcao]=orientar(pos,ponto,visada);
+      const metros=Math.round(Math.hypot(ponto.x-pos.x,ponto.z-pos.z));
+      indicador=seta+' Socorro a '+metros+' m';
       descricao='Pedido de ajuda '+direcao+'.';
-      if(!resgateRecente)mensagem=contagem+'/8 · '+descricao+aviso;
+      if(!resgateRecente&&!aviso)instrucao=descricao;
     }
     if(saidaAberta){
-      const [rumoDoCais,seta,direcao]=rumoDoBarcoPizza(SAIDA_PIZZA.x-pos.x,SAIDA_PIZZA.z-pos.z,visada);
+      const [setor,seta,direcao]=orientar(pos,SAIDA_PIZZA,visada);
       const metros=Math.round(distanciaBarco);
-      setor=rumoDoCais;
       indicador=seta+' Cais a '+metros+' m';
       descricao='Cais '+direcao+', a '+metros+' metros';
       if(visor.dataset.saida!=='aberta')visor.dataset.saida='aberta';
@@ -9317,13 +9498,14 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
         som.buzina(SAIDA_PIZZA,pos,visada,distanciaBarco);
         buzinaEm=agora+5700;
       }
-      mensagem='8/8 · Siga o farol até o cais.'+aviso;
+      instrucao='Siga o farol até o cais.';
     }
+    const mensagem=contagem+'/8 · '+instrucao;
     if(rumo){
       if(rumo.textContent!==indicador)rumo.textContent=indicador;
-      rumo.hidden=!indicador;
-      if(descricao)rumo.setAttribute('aria-label',descricao);
-      else rumo.removeAttribute('aria-label');
+      if(rumo.hidden!==!indicador)rumo.hidden=!indicador;
+      const fala=descricao||indicador;
+      if(rumo.getAttribute('aria-label')!==fala)rumo.setAttribute('aria-label',fala);
     }
     if(mensagem!==ultimoHud){ultimoHud=mensagem;atualizarHud(mensagem);}
     const tetoFolego=Math.round(folego*20)/20;
@@ -9365,6 +9547,7 @@ const acervo = JSON.parse(qs('#acervo').textContent);
 const acervoDeBordões = JSON.parse(qs('#bordoes-acervo').textContent);
 const aviso = qs('#avisos');
 const entradaPrioritaria = document.documentElement.classList.contains('entrada-trono');
+const entradaFliperama = location.hash === '#mr-pizza';
 const inicioWeb = location.protocol === 'http:' || location.protocol === 'https:';
 const linkDoTrono = inicioWeb ? new URL('trono/', document.baseURI).href : location.href.split('#')[0] + '#trono';
 let enderecoDeRetorno;
@@ -9517,7 +9700,7 @@ for (const [i, obra] of acervo.entries()) {
   const titulo = document.createElement('span');
   const status = document.createElement('small');
   titulo.textContent = obra.titulo;
-  const emEspera = entradaPrioritaria && obra.presente && obra.id !== 'trono';
+  const emEspera = obra.presente && (entradaFliperama || (entradaPrioritaria && obra.id !== 'trono'));
   botao.disabled = emEspera;
   status.textContent = emEspera ? 'Carregando…' : obra.presente ? 'Examinar' : 'Consultar ficha';
   botao.append(titulo, status);
@@ -9677,7 +9860,9 @@ async function abrirSala() {
   cena.fog = new THREE.Fog(0x655141, 22, 78);
   const camera = new THREE.PerspectiveCamera(61, 1, .064, 110);
   camera.rotation.order = 'YXZ';
-  const glbDoTrono = entradaPrioritaria ? dadosDaMalha(qs('#glb-trono')).then(dados => ({dados}), erro => ({erro})) : null;
+  const idPrioritario = entradaFliperama ? 'cera-epstein' : entradaPrioritaria ? 'trono' : null;
+  const malhaInicial = idPrioritario && qs('#glb-'+idPrioritario);
+  const cargaInicial = malhaInicial && dadosDaMalha(malhaInicial).then(dados => ({dados}), erro => ({erro}));
   const fontesPedra = JSON.parse(qs('#materiais-pbr').textContent);
   const previas = JSON.parse(qs('#materiais-trono').textContent);
   const usaTexturasLeves = entradaPrioritaria && Object.keys(previas.mapas).length > 0;
@@ -10832,7 +11017,13 @@ async function abrirSala() {
     };
   }
   const trono = acervo.find(obra => obra.id === 'trono');
-  const pendentes = entradaPrioritaria ? [trono, ...acervo.filter(obra => obra !== trono)] : [...acervo];
+  if (entradaFliperama) {
+    abrirGaleria('gabinete');
+    abrirPizza();
+  }
+  const pendentes = [...acervo];
+  const primeiro = pendentes.findIndex(obra=>obra.id===idPrioritario);
+  if (primeiro > 0) pendentes.unshift(...pendentes.splice(primeiro,1));
   while (pendentes.length) {
     // Quem já está caminhando vê primeiro as obras da sala que acabou de escolher.
     const salaAtual = contagem && viagem.ativa ? espacoEmVista()?.id : null;
@@ -10843,7 +11034,7 @@ async function abrirSala() {
       progresso.textContent = `Preparando o acervo · ${contagem} de ${acervo.length} obras`;
       const incorporado = qs(`#glb-${obra.id}`);
       const esculpir = escultores[obra.procedural];
-      const prioritario = obra === trono && glbDoTrono ? await glbDoTrono : null;
+      const prioritario = obra.id === idPrioritario ? await cargaInicial : null;
       if (prioritario?.erro) throw prioritario.erro;
       const modelo = esculpir ? await esculpir(obra.id)
         : (await loader.parseAsync(prioritario?.dados ?? await dadosDaMalha(incorporado), '')).scene;
@@ -10924,7 +11115,7 @@ async function abrirSala() {
     }
   }
   const completou = contagem === acervo.length;
-  if (entradaPrioritaria) estandes.sort((a,b) => acervo.indexOf(a.obra) - acervo.indexOf(b.obra));
+  if (idPrioritario) estandes.sort((a,b) => acervo.indexOf(a.obra) - acervo.indexOf(b.obra));
   tubos.consolidar(estandes);
   bordões.instalar(estandes);
   try {
@@ -10947,7 +11138,6 @@ async function abrirSala() {
   const galeriaPedida=location.hash.slice(1);
   if (!entradaPrioritaria && Object.hasOwn(roteiro,galeriaPedida)) abrirGaleria(galeriaPedida);
   if (!entradaPrioritaria && galeriaPedida === 'sala-gomes') abrirGaleria('gomes');
-  if(galeriaPedida==='mr-pizza'){abrirGaleria('gabinete');abrirPizza();}
   if(galeriaPedida==='michael-bad'){
     const michael=estandes.find(p=>p.obra.id==='cera-michael');
     if(michael){inicioVisita();selecionar(michael.obra);detalheImperial.click();}
