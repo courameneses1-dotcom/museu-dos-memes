@@ -113,7 +113,7 @@ dialog h3{font:400 20px/1.2 Georgia,serif;color:var(--dourado);margin:20px 0 6px
 #entrar-palacio{position:absolute;left:clamp(12px,3.8vw,55px);bottom:max(70px,calc(env(safe-area-inset-bottom) + 62px));min-height:46px;padding:10px 13px;border:1px solid #f2dba9;border-radius:2px;background:#e8c892;color:#241810;box-shadow:0 3px 17px #21181078}
 #entrar-palacio:hover{background:#f3d9aa}#entrar-palacio span{margin-left:.6rem}
 
-#acoes-arquivo{position:absolute;right:clamp(12px,3.8vw,55px);top:84px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}
+#acoes-arquivo{position:absolute;right:clamp(12px,3.8vw,55px);top:calc(var(--altura-menu, 76px) + 8px);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}
 #acoes-arquivo button{min-height:42px;padding:8px 12px;color:#eee8d3;background:#132527ec;border:1px solid #a0bbaa;border-radius:2px}
 #acoes-arquivo button:hover{background:#315047}
 #arquivo-epstein article{margin-top:23px}
@@ -173,7 +173,7 @@ dialog h3{font:400 20px/1.2 Georgia,serif;color:var(--dourado);margin:20px 0 6px
 #pizza-teclas{margin-right:auto;background:#0c171aea;padding:7px 9px;color:#e5ead4;font:12px/1.25 Consolas,monospace}
 #pizza-toque{display:none;position:absolute;bottom:max(60px,calc(env(safe-area-inset-bottom) + 54px));right:12px;gap:5px;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
 #pizza-toque button{min-width:39px}
-@media (pointer:coarse){#pizza-toque:not([hidden]){display:flex}#pizza-teclas{display:none}}
+@media (pointer:coarse){#pizza-toque:not([hidden]){display:flex}#pizza-teclas,#pizza-rodape kbd{display:none}}
 @media (max-width:495px){#pizza-teclas{display:none}}
 
 :root{--gelo:#e3e7d7;--menta:#b7d7c7;--alerta:#f2634f;--mono:Consolas,"Courier New",monospace;--dourado:#d6d5ba}
@@ -316,7 +316,7 @@ THE SOFTWARE.
         <button id="morgan-guia" type="button" aria-pressed="false" hidden>Morgan</button>
         <button id="salvar-fotograma" type="button" hidden title="Salvar esta vista como PNG">Fotograma</button>
         <button id="som-show" type="button" hidden aria-pressed="false">Ouvir o show</button>
-        <button id="mapa-abrir" type="button"><span aria-hidden="true">▤</span> <span>Acervo</span></button>
+        <button id="mapa-abrir" type="button"><span aria-hidden="true">▤</span> <span>Salas</span></button>
         <button id="visita-compartilhada" type="button" aria-pressed="false" hidden>Visitar em grupo</button>
         <button id="visita-xr" type="button" hidden>Entrar em VR</button>
         <button id="ajuda-abrir" type="button"><span aria-hidden="true">?</span> <span>Controles</span></button>
@@ -361,7 +361,7 @@ THE SOFTWARE.
         <button type="button" id="ficha-do-trono" aria-expanded="false" hidden>Ficha do trono</button>
         <button type="button" id="copiar-link-trono" hidden>Copiar link do trono</button>
         <input id="endereco-trono" aria-label="Endereço do Trono de Canetas" readonly hidden>
-        <button type="button" id="voltar" hidden>Voltar à sala <kbd>Esc</kbd></button>
+        <button type="button" id="voltar" hidden><span>Voltar à sala</span> <kbd>Esc</kbd></button>
       </div>
       <a id="fonte-obra" target="_blank" rel="noreferrer noopener" hidden>Referência</a>
     </aside>
@@ -377,7 +377,7 @@ THE SOFTWARE.
       <button type="button" data-tecla="KeyD" aria-label="Mover ou girar para direita">→</button>
     </div>
     <dialog id="mapa" aria-labelledby="mapa-titulo">
-      <header><div><div class="sobretitulo">Palácio dos Memes</div><h2 id="mapa-titulo">Acervo</h2></div><form method="dialog"><button type="submit" aria-label="Fechar acervo">×</button></form></header>
+      <header><div><div class="sobretitulo">Palácio dos Memes</div><h2 id="mapa-titulo">Salas e acervo</h2></div><form method="dialog"><button type="submit" aria-label="Fechar salas e acervo">×</button></form></header>
       <details id="planta-entrada">
       <summary>Planta do museu <span id="local-na-planta"></span></summary>
       <canvas id="planta-local" width="852" height="860" role="img" aria-label="Do vestíbulo, siga em frente à Galeria Zenital e depois à Sala do Trono. À esquerda ficam Gabinete de Retratos e Pátio Lapidário. À direita fica a Tribuna, que também se liga à Galeria."></canvas>
@@ -385,7 +385,7 @@ THE SOFTWARE.
     <nav id="roteiro-galerias" aria-label="Galerias em destaque">
       <button class="catalogo-obra" type="button" data-galeria="gomes">Galeria Gomes <small>Trono de Canetas</small></button>
       <button class="catalogo-obra" type="button" data-galeria="michael">Galeria Michael <small>Teatro holográfico</small></button>
-      <button class="catalogo-obra" type="button" data-galeria="epstein">Galeria Epstein <small>Ilha e arquivo</small></button>
+      <button class="catalogo-obra" type="button" data-galeria="epstein">Galeria Epstein <small>Fliperama Run Mr Pizza · Ilha e arquivo</small></button>
       <button class="catalogo-obra" type="button" data-galeria="baroes">Big Tech Barons <small>Elon Mosca · Capitães · Conselho · Trono Oculto</small></button>
       <button class="catalogo-obra" type="button" data-galeria="misterio">Mistério <small>Nostalgia Doors</small></button>
       <button class="catalogo-obra" type="button" data-galeria="rlk">Só as RLK <small>Bonde do Tigrão · Só as Cachorras</small></button>
@@ -402,10 +402,10 @@ THE SOFTWARE.
       <dl>
         <dt>Andar</dt><dd>Use W A S D ou os botões de movimento.</dd>
         <dt>Olhar</dt><dd>Arraste a sala com o mouse ou um dedo. As setas do teclado também giram a câmera.</dd>
-        <dt>Examinar</dt><dd>Clique ou toque numa obra, pressione E perto dela ou escolha no Acervo. Arraste para ver o verso. Use W e S, a roda do mouse ou os botões para ajustar a distância.</dd>
+        <dt>Examinar</dt><dd>Clique ou toque numa obra, pressione E perto dela ou escolha em Salas. Arraste para ver o verso. Use W e S, a roda do mouse ou os botões para ajustar a distância.</dd>
         <dt>Janones</dt><dd>Acione o botão vermelho na sala ou pressione X quando estiver perto da obra.</dd>
         <dt>Voltar</dt><dd>Pressione Esc para sair do exame e continuar a visita.</dd>
-        <dt>Fotograma</dt><dd>Use Fotograma para salvar a vista atual em PNG. A Fita 03 começa no Pátio Lapidário e também abre pelo Acervo.</dd>
+        <dt>Fotograma</dt><dd>Use Fotograma para salvar a vista atual em PNG. A Fita 03 começa no Pátio Lapidário e também abre em Salas.</dd>
       </dl>
       <p id="estado-grupo" class="estado-xr" role="status" hidden></p>
       <p id="estado-xr" class="estado-xr" role="status"></p>
@@ -7491,6 +7491,7 @@ function instalarOcorrencias(cena,visor,agendar){
 }
 
 function instalarFliperamaNaGaleria(cena,visor,agendar){
+  const porToque=matchMedia('(pointer: coarse)');
   const gabinete=new THREE.Group();
   gabinete.position.set(10.87,0,-36.36);
   gabinete.rotation.y=.97;
@@ -7674,7 +7675,7 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
     ctx.font='15px Consolas, monospace';ctx.fillText('Salve as 8 crianças.',198,138);
     ctx.fillText('Volte pelo cais.',198,162);
     ctx.fillStyle='#275849';ctx.fillRect(197,208,187,38);
-    ctx.fillStyle='#fff0c4';ctx.fillText('ENTER  ▸  COMEÇAR',203,228,175);
+    ctx.fillStyle='#fff0c4';ctx.fillText(porToque.matches?'TOQUE EM COMEÇAR':'ENTER  ▸  COMEÇAR',203,228,175);
     ctx.fillStyle='#558185';ctx.fillRect(17,278,367,1);
     pixels.needsUpdate=true;
     visor.dataset.fliperamaTela='capa';
@@ -7698,7 +7699,7 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
       textoHud.fillStyle='#102020db';textoHud.fillRect(432,12,197,53);
       textoHud.fillStyle=luz?'#c7e9ba':'#778d9b';
       textoHud.font='bold 14px Consolas, monospace';
-      textoHud.fillText(luz?'LUZ LIGADA [F]':'LUZ APAGADA [F]',443,26);
+      textoHud.fillText((luz?'LUZ LIGADA':'LUZ APAGADA')+(porToque.matches?'':' [F]'),443,26);
       textoHud.fillStyle='#dbe4d3';textoHud.fillText('FÔLEGO',443,49);
       textoHud.fillStyle='#3f524e';textoHud.fillRect(506,44,111,9);
       textoHud.fillStyle=folego>.25?'#7da785':'#e3a468';textoHud.fillRect(506,44,111*folego,9);
@@ -7722,7 +7723,7 @@ function instalarFliperamaNaGaleria(cena,visor,agendar){
       textoHud.font='bold 37px Consolas, monospace';
       textoHud.fillText(resultado==='resgate'?'FUGA CONCLUÍDA':'FIM DE JOGO',72,192,505);
       textoHud.fillStyle='#f4edcb';textoHud.font='22px Consolas, monospace';
-      textoHud.fillText(mensagem,72,239,498);textoHud.fillText('ENTER  ▸  JOGAR DE NOVO',72,287,500);
+      textoHud.fillText(mensagem,72,239,498);textoHud.fillText(porToque.matches?'TOQUE EM JOGAR DE NOVO':'ENTER  ▸  JOGAR DE NOVO',72,287,500);
     }
     mapaHud.needsUpdate=true;
   }
@@ -8951,6 +8952,7 @@ function placaDeResgatePizza(texto,fundo,cor,largura){
 }
 
 function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localizarSom,painelFisico}){
+  const dicaDeEscuta=matchMedia('(pointer: coarse)').matches?'Pare e segure Escutar.':'Pare e segure Q para escutar.';
   const semente=crypto.getRandomValues(new Uint32Array(1))[0];
   const sorte=aleatorio(semente);
   const abrigos=ABRIGOS_PIZZA.map(([x,z,nome],id)=>({x,z,nome,id}));
@@ -9210,7 +9212,7 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     const aviso=cortado?' O rádio ficou mudo.':ameaca.estado==='vulto'?' Um vulto apareceu.':
       ameaca.procura?' Ele está procurando.':ameaca.dist<4.5?' Ele está perto.':'';
     let mensagem=contagem+'/8 · '+(resgateRecente?visor.dataset.ultimo+' a salvo.':
-      escondido?'Em cobertura.':agora<escutaAte?dica:'Pare e segure Q para escutar.')+aviso;
+      escondido?'Em cobertura.':agora<escutaAte?dica:dicaDeEscuta)+aviso;
     if(saidaAberta){
       const [setor,seta,direcao]=rumoDoBarcoPizza(SAIDA_PIZZA.x-pos.x,SAIDA_PIZZA.z-pos.z,visada);
       const metros=Math.round(distanciaBarco);
@@ -9365,6 +9367,7 @@ function cartelaObra(obra, focada) {
   const noTrono = Boolean(focada && obra?.id === 'trono');
   enderecoDaObra(noTrono);
   const destacar = entradaPrioritaria && noTrono;
+  voltar.querySelector('span').textContent = destacar ? 'Explorar o museu' : 'Voltar à sala';
   document.body.classList.toggle('trono-no-video', destacar);
   alternarFicha.hidden = !obra || !focada || destacar;
   recolherFicha(!alternarFicha.hidden);
@@ -9642,7 +9645,7 @@ async function abrirSala() {
   const startPizza=qs('#pizza-iniciar'),sairPizza=qs('#pizza-sair'),vistaPizza=qs('#pizza-vista');
   const luzPizza=qs('#pizza-luz');
   const estadoPizza=qs('#pizza-estado'),toquePizza=qs('#pizza-toque'),dadosPizza=qs('#visor-pizza');
-  let sessaoPizza=null,partidaPizza;
+  let sessaoPizza=null,partidaPizza, falhaNoModeloPizza=false;
   const emMenu=()=>Boolean(sessaoPizza)||tubos.ativo()||[mapa,ajuda,arquivo,tocaDiscos].some(dialogo=>dialogo.open);
   const loader = new GLTFLoader();
   const raycaster = new THREE.Raycaster();
@@ -10205,16 +10208,22 @@ async function abrirSala() {
       camera.quaternion.copy(sessaoPizza.de.orientacao).slerp(direcaoPizza.quaternion,transicao);
       if(t<1){agendar();return;}
       modoDoGabinete('pronto');startPizza.hidden=false;
-      startPizza.innerHTML='Começar <kbd>Enter</kbd>';
+      atualizarBotaoDePartida();
     }else{
       camera.position.copy(enquadramento.posicao);
       camera.quaternion.copy(direcaoPizza.quaternion);
     }
   }
+  function atualizarBotaoDePartida(){
+    if(sessaoPizza?.modo!=='pronto')return;
+    startPizza.disabled=!estandes.some(item=>item.obra.id==='cera-epstein' && item.modelo);
+    if(!startPizza.disabled)startPizza.innerHTML='Começar <kbd>Enter</kbd>';
+    else startPizza.textContent=falhaNoModeloPizza?'Jogo indisponível nesta visita':'Carregando jogo…';
+  }
   function iniciarPartidaPizza(){
     if(!sessaoPizza||!['pronto','resultado'].includes(sessaoPizza.modo))return;
     const modelo=estandes.find(item=>item.obra.id==='cera-epstein')?.modelo;
-    if(!modelo){estadoPizza.textContent='Aguarde o carregamento do acervo.';return;}
+    if(!modelo){atualizarBotaoDePartida();return;}
     partidaPizza?.encerrar();partidaPizza=undefined;
     gabinetePizza.encerrar();gabinetePizza.preparar();
     try{
@@ -10291,7 +10300,18 @@ async function abrirSala() {
     atalho.addEventListener('click',()=>abrirGaleria(id));
   }
   qs('#abrir-arquivo').addEventListener('click',e=>abrirDialogo(arquivo,e.currentTarget));
-  qs('#abrir-pizza').addEventListener('click',abrirPizza);
+  const botaoGabinete=qs('#abrir-pizza');
+  botaoGabinete.addEventListener('click',abrirPizza);
+  let toqueGabinete;
+  botaoGabinete.addEventListener('pointerdown',e=>{
+    if(e.isPrimary && e.pointerType==='touch')toqueGabinete={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  botaoGabinete.addEventListener('pointercancel',()=>{toqueGabinete=null;});
+  botaoGabinete.addEventListener('pointerup',e=>{
+    const toque=toqueGabinete;
+    toqueGabinete=null;
+    if(toque?.id===e.pointerId && Math.hypot(e.clientX-toque.x,e.clientY-toque.y)<10)abrirPizza();
+  });
   for(const seletor of ['#entrar-corredor','#acervo-fita']){
     const controle=qs(seletor);controle.disabled=false;controle.addEventListener('click',reproduzirFita);
   }
@@ -10760,6 +10780,7 @@ async function abrirSala() {
         visor.dataset.janones = 'presente';
       }
       estandes.push(peca);
+      if(obra.id==='cera-epstein')atualizarBotaoDePartida();
       obra.botao.disabled = false;
       obra.status.textContent = 'Examinar';
       galo.registrar(peca);
@@ -10797,6 +10818,7 @@ async function abrirSala() {
         await completarSalas();
       }
       console.error(`Não foi possível carregar ${obra.id}`, erro);
+      if(obra.id==='cera-epstein'){falhaNoModeloPizza=true;atualizarBotaoDePartida();}
       obra.botao.disabled = false;
       obra.status.textContent = 'Consultar ficha';
     }
