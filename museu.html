@@ -9331,8 +9331,10 @@ function criarIlhaPizza(visor,modeloOriginal,atualizarHud,{tela,desenhar,localiz
     camera.position.set(x+offsetX*alcance,altura-abaixar+pertoDaParede*1.18,z+offsetZ*alcance);
     if(frontal)camera.lookAt(x,.84-abaixar,z);
     else {
-      const mirar=1.56-pertoDaParede*.76;
-      camera.lookAt(x+fx*mirar+lateralX*.52,1.01-elevacao*.20-abaixar,z+fz*mirar+lateralZ*.52);
+      // Recentrar também a mira mantém a fatia acima da legenda do tubo.
+      const recuo=1-Math.pow(THREE.MathUtils.clamp((alcance-.23)/.77,0,1),1.5);
+      const mirar=1.56-recuo*1.28, lado=.52-recuo*.44;
+      camera.lookAt(x+fx*mirar+lateralX*lado,1.01-recuo*.37-elevacao*.20-abaixar,z+fz*mirar+lateralZ*lado);
     }
     lume.position.set(x+(frontal?frenteX: -fx)*.72,1.70,z+(frontal?frenteZ: -fz)*.72);
     sombraJogador.position.set(x,.012,z);
